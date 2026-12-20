@@ -1,0 +1,761 @@
+==========================================================================================
+  SOURCE PROGRAM
+==========================================================================================
+  1 | // SEMANTIC ERROR 3: float stored in int, and % with a float operand
+  2 | int count = 3;
+  3 | float rate = 2.5;
+  4 | count = rate * 2;
+  5 | int bad = 7.0;
+  6 | rate = rate % 2;
+
+==========================================================================================
+  PHASE 1 - TOKENS
+==========================================================================================
+   #  TOKEN TYPE   LEXEME       LINE  COL
+------------------------------------------
+   1  int          int             2    1
+   2  id           count           2    5
+   3  =            =               2   11
+   4  int_const    3               2   13
+   5  ;            ;               2   14
+   6  float        float           3    1
+   7  id           rate            3    7
+   8  =            =               3   12
+   9  float_const  2.5             3   14
+  10  ;            ;               3   17
+  11  id           count           4    1
+  12  =            =               4    7
+  13  id           rate            4    9
+  14  *            *               4   14
+  15  int_const    2               4   16
+  16  ;            ;               4   17
+  17  int          int             5    1
+  18  id           bad             5    5
+  19  =            =               5    9
+  20  float_const  7.0             5   11
+  21  ;            ;               5   14
+  22  id           rate            6    1
+  23  =            =               6    6
+  24  id           rate            6    8
+  25  %            %               6   13
+  26  int_const    2               6   15
+  27  ;            ;               6   16
+  28  $            $               7    1
+
+==========================================================================================
+  PHASE 1 - SYMBOL TABLE
+==========================================================================================
+NAME       TYPE   FIRST SEEN  OCCURRENCES (line:col)
+------------------------------------------------------------
+count      int    2:5         2:5, 4:1
+rate       float  3:7         3:7, 4:9, 6:1, 6:8
+bad        int    5:5         5:5
+
+==========================================================================================
+  PHASE 1 - LEXICAL ERRORS
+==========================================================================================
+No lexical errors.
+
+==========================================================================================
+  PHASE 2 - Left-Most Derivation (LMD) (grammar G)
+==========================================================================================
+LEFT-MOST DERIVATION (LMD)
+==========================
+Grammar: G (original).  Start symbol: Program.  Total steps: 45
+
+ STEP  PRODUCTION APPLIED                                    SENTENTIAL FORM
+----------------------------------------------------------------------------------------------------
+    0  (start)                                               Program
+    1  Program -> StmtList                                   =>lm StmtList
+    2  StmtList -> StmtList Stmt                             =>lm StmtList Stmt
+    3  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt
+    4  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt Stmt
+    5  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt Stmt Stmt
+    6  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt Stmt Stmt Stmt
+    7  StmtList -> ε                                         =>lm Stmt Stmt Stmt Stmt Stmt
+    8  Stmt -> Decl ;                                        =>lm Decl ; Stmt Stmt Stmt Stmt
+    9  Decl -> Type DeclList                                 =>lm Type DeclList ; Stmt Stmt Stmt Stmt
+   10  Type -> int                                           =>lm int DeclList ; Stmt Stmt Stmt Stmt
+   11  DeclList -> Declarator                                =>lm int Declarator ; Stmt Stmt Stmt Stmt
+   12  Declarator -> id = Expr                               =>lm int count = Expr ; Stmt Stmt Stmt Stmt
+   13  Expr -> Term                                          =>lm int count = Term ; Stmt Stmt Stmt Stmt
+   14  Term -> Factor                                        =>lm int count = Factor ; Stmt Stmt Stmt Stmt
+   15  Factor -> int_const                                   =>lm int count = 3 ; Stmt Stmt Stmt Stmt
+   16  Stmt -> Decl ;                                        =>lm int count = 3 ; Decl ; Stmt Stmt Stmt
+   17  Decl -> Type DeclList                                 =>lm int count = 3 ; Type DeclList ; Stmt Stmt Stmt
+   18  Type -> float                                         =>lm int count = 3 ; float DeclList ; Stmt Stmt Stmt
+   19  DeclList -> Declarator                                =>lm int count = 3 ; float Declarator ; Stmt Stmt Stmt
+   20  Declarator -> id = Expr                               =>lm int count = 3 ; float rate = Expr ; Stmt Stmt Stmt
+   21  Expr -> Term                                          =>lm int count = 3 ; float rate = Term ; Stmt Stmt Stmt
+   22  Term -> Factor                                        =>lm int count = 3 ; float rate = Factor ; Stmt Stmt Stmt
+   23  Factor -> float_const                                 =>lm int count = 3 ; float rate = 2.5 ; Stmt Stmt Stmt
+   24  Stmt -> Assign ;                                      =>lm int count = 3 ; float rate = 2.5 ; Assign ; Stmt Stmt
+   25  Assign -> id = Expr                                   =>lm int count = 3 ; float rate = 2.5 ; count = Expr ; Stmt Stmt
+   26  Expr -> Term                                          =>lm int count = 3 ; float rate = 2.5 ; count = Term ; Stmt Stmt
+   27  Term -> Term * Factor                                 =>lm int count = 3 ; float rate = 2.5 ; count = Term * Factor ; Stmt Stmt
+   28  Term -> Factor                                        =>lm int count = 3 ; float rate = 2.5 ; count = Factor * Factor ; Stmt Stmt
+   29  Factor -> id                                          =>lm int count = 3 ; float rate = 2.5 ; count = rate * Factor ; Stmt Stmt
+   30  Factor -> int_const                                   =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; Stmt Stmt
+   31  Stmt -> Decl ;                                        =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; Decl ; Stmt
+   32  Decl -> Type DeclList                                 =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; Type DeclList ; Stmt
+   33  Type -> int                                           =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int DeclList ; Stmt
+   34  DeclList -> Declarator                                =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int Declarator ; Stmt
+   35  Declarator -> id = Expr                               =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = Expr ; Stmt
+   36  Expr -> Term                                          =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = Term ; Stmt
+   37  Term -> Factor                                        =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = Factor ; Stmt
+   38  Factor -> float_const                                 =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; Stmt
+   39  Stmt -> Assign ;                                      =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; Assign ;
+   40  Assign -> id = Expr                                   =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = Expr ;
+   41  Expr -> Term                                          =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = Term ;
+   42  Term -> Term % Factor                                 =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = Term % Factor ;
+   43  Term -> Factor                                        =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = Factor % Factor ;
+   44  Factor -> id                                          =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % Factor ;
+   45  Factor -> int_const                                   =>lm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   ├── StmtList
+    │   │   │   │   ├── StmtList
+    │   │   │   │   │   └── ε
+    │   │   │   │   └── Stmt
+    │   │   │   │       ├── Decl
+    │   │   │   │       │   ├── Type
+    │   │   │   │       │   │   └── 'int'
+    │   │   │   │       │   └── DeclList
+    │   │   │   │       │       └── Declarator
+    │   │   │   │       │           ├── id (count)
+    │   │   │   │       │           ├── '='
+    │   │   │   │       │           └── Expr
+    │   │   │   │       │               └── Term
+    │   │   │   │       │                   └── Factor
+    │   │   │   │       │                       └── int_const (3)
+    │   │   │   │       └── ';'
+    │   │   │   └── Stmt
+    │   │   │       ├── Decl
+    │   │   │       │   ├── Type
+    │   │   │       │   │   └── 'float'
+    │   │   │       │   └── DeclList
+    │   │   │       │       └── Declarator
+    │   │   │       │           ├── id (rate)
+    │   │   │       │           ├── '='
+    │   │   │       │           └── Expr
+    │   │   │       │               └── Term
+    │   │   │       │                   └── Factor
+    │   │   │       │                       └── float_const (2.5)
+    │   │   │       └── ';'
+    │   │   └── Stmt
+    │   │       ├── Assign
+    │   │       │   ├── id (count)
+    │   │       │   ├── '='
+    │   │       │   └── Expr
+    │   │       │       └── Term
+    │   │       │           ├── Term
+    │   │       │           │   └── Factor
+    │   │       │           │       └── id (rate)
+    │   │       │           ├── '*'
+    │   │       │           └── Factor
+    │   │       │               └── int_const (2)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'int'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           ├── id (bad)
+    │       │           ├── '='
+    │       │           └── Expr
+    │       │               └── Term
+    │       │                   └── Factor
+    │       │                       └── float_const (7.0)
+    │       └── ';'
+    └── Stmt
+        ├── Assign
+        │   ├── id (rate)
+        │   ├── '='
+        │   └── Expr
+        │       └── Term
+        │           ├── Term
+        │           │   └── Factor
+        │           │       └── id (rate)
+        │           ├── '%'
+        │           └── Factor
+        │               └── int_const (2)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - Right-Most Derivation (RMD) (grammar G)
+==========================================================================================
+RIGHT-MOST DERIVATION (RMD)
+===========================
+Grammar: G (original).  Start symbol: Program.  Total steps: 45
+
+ STEP  PRODUCTION APPLIED                                    SENTENTIAL FORM
+----------------------------------------------------------------------------------------------------
+    0  (start)                                               Program
+    1  Program -> StmtList                                   =>rm StmtList
+    2  StmtList -> StmtList Stmt                             =>rm StmtList Stmt
+    3  Stmt -> Assign ;                                      =>rm StmtList Assign ;
+    4  Assign -> id = Expr                                   =>rm StmtList rate = Expr ;
+    5  Expr -> Term                                          =>rm StmtList rate = Term ;
+    6  Term -> Term % Factor                                 =>rm StmtList rate = Term % Factor ;
+    7  Factor -> int_const                                   =>rm StmtList rate = Term % 2 ;
+    8  Term -> Factor                                        =>rm StmtList rate = Factor % 2 ;
+    9  Factor -> id                                          =>rm StmtList rate = rate % 2 ;
+   10  StmtList -> StmtList Stmt                             =>rm StmtList Stmt rate = rate % 2 ;
+   11  Stmt -> Decl ;                                        =>rm StmtList Decl ; rate = rate % 2 ;
+   12  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ; rate = rate % 2 ;
+   13  DeclList -> Declarator                                =>rm StmtList Type Declarator ; rate = rate % 2 ;
+   14  Declarator -> id = Expr                               =>rm StmtList Type bad = Expr ; rate = rate % 2 ;
+   15  Expr -> Term                                          =>rm StmtList Type bad = Term ; rate = rate % 2 ;
+   16  Term -> Factor                                        =>rm StmtList Type bad = Factor ; rate = rate % 2 ;
+   17  Factor -> float_const                                 =>rm StmtList Type bad = 7.0 ; rate = rate % 2 ;
+   18  Type -> int                                           =>rm StmtList int bad = 7.0 ; rate = rate % 2 ;
+   19  StmtList -> StmtList Stmt                             =>rm StmtList Stmt int bad = 7.0 ; rate = rate % 2 ;
+   20  Stmt -> Assign ;                                      =>rm StmtList Assign ; int bad = 7.0 ; rate = rate % 2 ;
+   21  Assign -> id = Expr                                   =>rm StmtList count = Expr ; int bad = 7.0 ; rate = rate % 2 ;
+   22  Expr -> Term                                          =>rm StmtList count = Term ; int bad = 7.0 ; rate = rate % 2 ;
+   23  Term -> Term * Factor                                 =>rm StmtList count = Term * Factor ; int bad = 7.0 ; rate = rate % 2 ;
+   24  Factor -> int_const                                   =>rm StmtList count = Term * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   25  Term -> Factor                                        =>rm StmtList count = Factor * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   26  Factor -> id                                          =>rm StmtList count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   27  StmtList -> StmtList Stmt                             =>rm StmtList Stmt count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   28  Stmt -> Decl ;                                        =>rm StmtList Decl ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   29  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   30  DeclList -> Declarator                                =>rm StmtList Type Declarator ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   31  Declarator -> id = Expr                               =>rm StmtList Type rate = Expr ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   32  Expr -> Term                                          =>rm StmtList Type rate = Term ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   33  Term -> Factor                                        =>rm StmtList Type rate = Factor ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   34  Factor -> float_const                                 =>rm StmtList Type rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   35  Type -> float                                         =>rm StmtList float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   36  StmtList -> StmtList Stmt                             =>rm StmtList Stmt float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   37  Stmt -> Decl ;                                        =>rm StmtList Decl ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   38  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   39  DeclList -> Declarator                                =>rm StmtList Type Declarator ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   40  Declarator -> id = Expr                               =>rm StmtList Type count = Expr ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   41  Expr -> Term                                          =>rm StmtList Type count = Term ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   42  Term -> Factor                                        =>rm StmtList Type count = Factor ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   43  Factor -> int_const                                   =>rm StmtList Type count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   44  Type -> int                                           =>rm StmtList int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+   45  StmtList -> ε                                         =>rm int count = 3 ; float rate = 2.5 ; count = rate * 2 ; int bad = 7.0 ; rate = rate % 2 ;
+
+Reverse of the RMD = reductions a bottom-up parser performs (handle pruning):
+    1. reduce by  StmtList -> ε
+    2. reduce by  Type -> int
+    3. reduce by  Factor -> int_const
+    4. reduce by  Term -> Factor
+    5. reduce by  Expr -> Term
+    6. reduce by  Declarator -> id = Expr
+    7. reduce by  DeclList -> Declarator
+    8. reduce by  Decl -> Type DeclList
+    9. reduce by  Stmt -> Decl ;
+   10. reduce by  StmtList -> StmtList Stmt
+   11. reduce by  Type -> float
+   12. reduce by  Factor -> float_const
+   13. reduce by  Term -> Factor
+   14. reduce by  Expr -> Term
+   15. reduce by  Declarator -> id = Expr
+   16. reduce by  DeclList -> Declarator
+   17. reduce by  Decl -> Type DeclList
+   18. reduce by  Stmt -> Decl ;
+   19. reduce by  StmtList -> StmtList Stmt
+   20. reduce by  Factor -> id
+   21. reduce by  Term -> Factor
+   22. reduce by  Factor -> int_const
+   23. reduce by  Term -> Term * Factor
+   24. reduce by  Expr -> Term
+   25. reduce by  Assign -> id = Expr
+   26. reduce by  Stmt -> Assign ;
+   27. reduce by  StmtList -> StmtList Stmt
+   28. reduce by  Type -> int
+   29. reduce by  Factor -> float_const
+   30. reduce by  Term -> Factor
+   31. reduce by  Expr -> Term
+   32. reduce by  Declarator -> id = Expr
+   33. reduce by  DeclList -> Declarator
+   34. reduce by  Decl -> Type DeclList
+   35. reduce by  Stmt -> Decl ;
+   36. reduce by  StmtList -> StmtList Stmt
+   37. reduce by  Factor -> id
+   38. reduce by  Term -> Factor
+   39. reduce by  Factor -> int_const
+   40. reduce by  Term -> Term % Factor
+   41. reduce by  Expr -> Term
+   42. reduce by  Assign -> id = Expr
+   43. reduce by  Stmt -> Assign ;
+   44. reduce by  StmtList -> StmtList Stmt
+   45. reduce by  Program -> StmtList
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   ├── StmtList
+    │   │   │   │   ├── StmtList
+    │   │   │   │   │   └── ε
+    │   │   │   │   └── Stmt
+    │   │   │   │       ├── Decl
+    │   │   │   │       │   ├── Type
+    │   │   │   │       │   │   └── 'int'
+    │   │   │   │       │   └── DeclList
+    │   │   │   │       │       └── Declarator
+    │   │   │   │       │           ├── id (count)
+    │   │   │   │       │           ├── '='
+    │   │   │   │       │           └── Expr
+    │   │   │   │       │               └── Term
+    │   │   │   │       │                   └── Factor
+    │   │   │   │       │                       └── int_const (3)
+    │   │   │   │       └── ';'
+    │   │   │   └── Stmt
+    │   │   │       ├── Decl
+    │   │   │       │   ├── Type
+    │   │   │       │   │   └── 'float'
+    │   │   │       │   └── DeclList
+    │   │   │       │       └── Declarator
+    │   │   │       │           ├── id (rate)
+    │   │   │       │           ├── '='
+    │   │   │       │           └── Expr
+    │   │   │       │               └── Term
+    │   │   │       │                   └── Factor
+    │   │   │       │                       └── float_const (2.5)
+    │   │   │       └── ';'
+    │   │   └── Stmt
+    │   │       ├── Assign
+    │   │       │   ├── id (count)
+    │   │       │   ├── '='
+    │   │       │   └── Expr
+    │   │       │       └── Term
+    │   │       │           ├── Term
+    │   │       │           │   └── Factor
+    │   │       │           │       └── id (rate)
+    │   │       │           ├── '*'
+    │   │       │           └── Factor
+    │   │       │               └── int_const (2)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'int'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           ├── id (bad)
+    │       │           ├── '='
+    │       │           └── Expr
+    │       │               └── Term
+    │       │                   └── Factor
+    │       │                       └── float_const (7.0)
+    │       └── ';'
+    └── Stmt
+        ├── Assign
+        │   ├── id (rate)
+        │   ├── '='
+        │   └── Expr
+        │       └── Term
+        │           ├── Term
+        │           │   └── Factor
+        │           │       └── id (rate)
+        │           ├── '%'
+        │           └── Factor
+        │               └── int_const (2)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - LL(1) predictive parser (grammar G_LL)
+==========================================================================================
+LL(1) PREDICTIVE PARSE TRACE (grammar G_LL)
+
+STEP  STACK (top at right)                              INPUT                             ACTION
+------------------------------------------------------------------------------------------------------------------------
+   1  $ Program                                         int count = 3 ; float ...         output Program -> StmtList
+   2  $ StmtList                                        int count = 3 ; float ...         output StmtList -> Stmt StmtList
+   3  $ StmtList Stmt                                   int count = 3 ; float ...         output Stmt -> Decl ;
+   4  $ StmtList ; Decl                                 int count = 3 ; float ...         output Decl -> Type DeclList
+   5  $ StmtList ; DeclList Type                        int count = 3 ; float ...         output Type -> int
+   6  $ StmtList ; DeclList int                         int count = 3 ; float ...         match 'int'
+   7  $ StmtList ; DeclList                             count = 3 ; float rate ...        output DeclList -> Declarator DeclListTail
+   8  $ StmtList ; DeclListTail Declarator              count = 3 ; float rate ...        output Declarator -> id DeclInit
+   9  $ StmtList ; DeclListTail DeclInit id             count = 3 ; float rate ...        match 'count'
+  10  $ StmtList ; DeclListTail DeclInit                = 3 ; float rate = ...            output DeclInit -> = Expr
+  11  $ StmtList ; DeclListTail Expr =                  = 3 ; float rate = ...            match '='
+  12  $ StmtList ; DeclListTail Expr                    3 ; float rate = 2.5 ...          output Expr -> Term ExprTail
+  13  $ StmtList ; DeclListTail ExprTail Term           3 ; float rate = 2.5 ...          output Term -> Factor TermTail
+  14  ...tList ; DeclListTail ExprTail TermTail Factor  3 ; float rate = 2.5 ...          output Factor -> int_const
+  15  ...st ; DeclListTail ExprTail TermTail int_const  3 ; float rate = 2.5 ...          match '3'
+  16  $ StmtList ; DeclListTail ExprTail TermTail       ; float rate = 2.5 ; ...          output TermTail -> ε
+  17  $ StmtList ; DeclListTail ExprTail                ; float rate = 2.5 ; ...          output ExprTail -> ε
+  18  $ StmtList ; DeclListTail                         ; float rate = 2.5 ; ...          output DeclListTail -> ε
+  19  $ StmtList ;                                      ; float rate = 2.5 ; ...          match ';'
+  20  $ StmtList                                        float rate = 2.5 ; count ...      output StmtList -> Stmt StmtList
+  21  $ StmtList Stmt                                   float rate = 2.5 ; count ...      output Stmt -> Decl ;
+  22  $ StmtList ; Decl                                 float rate = 2.5 ; count ...      output Decl -> Type DeclList
+  23  $ StmtList ; DeclList Type                        float rate = 2.5 ; count ...      output Type -> float
+  24  $ StmtList ; DeclList float                       float rate = 2.5 ; count ...      match 'float'
+  25  $ StmtList ; DeclList                             rate = 2.5 ; count = ...          output DeclList -> Declarator DeclListTail
+  26  $ StmtList ; DeclListTail Declarator              rate = 2.5 ; count = ...          output Declarator -> id DeclInit
+  27  $ StmtList ; DeclListTail DeclInit id             rate = 2.5 ; count = ...          match 'rate'
+  28  $ StmtList ; DeclListTail DeclInit                = 2.5 ; count = rate ...          output DeclInit -> = Expr
+  29  $ StmtList ; DeclListTail Expr =                  = 2.5 ; count = rate ...          match '='
+  30  $ StmtList ; DeclListTail Expr                    2.5 ; count = rate * ...          output Expr -> Term ExprTail
+  31  $ StmtList ; DeclListTail ExprTail Term           2.5 ; count = rate * ...          output Term -> Factor TermTail
+  32  ...tList ; DeclListTail ExprTail TermTail Factor  2.5 ; count = rate * ...          output Factor -> float_const
+  33  ... ; DeclListTail ExprTail TermTail float_const  2.5 ; count = rate * ...          match '2.5'
+  34  $ StmtList ; DeclListTail ExprTail TermTail       ; count = rate * 2 ...            output TermTail -> ε
+  35  $ StmtList ; DeclListTail ExprTail                ; count = rate * 2 ...            output ExprTail -> ε
+  36  $ StmtList ; DeclListTail                         ; count = rate * 2 ...            output DeclListTail -> ε
+  37  $ StmtList ;                                      ; count = rate * 2 ...            match ';'
+  38  $ StmtList                                        count = rate * 2 ; ...            output StmtList -> Stmt StmtList
+  39  $ StmtList Stmt                                   count = rate * 2 ; ...            output Stmt -> Assign ;
+  40  $ StmtList ; Assign                               count = rate * 2 ; ...            output Assign -> id AssignTail
+  41  $ StmtList ; AssignTail id                        count = rate * 2 ; ...            match 'count'
+  42  $ StmtList ; AssignTail                           = rate * 2 ; int ...              output AssignTail -> = Expr
+  43  $ StmtList ; Expr =                               = rate * 2 ; int ...              match '='
+  44  $ StmtList ; Expr                                 rate * 2 ; int bad ...            output Expr -> Term ExprTail
+  45  $ StmtList ; ExprTail Term                        rate * 2 ; int bad ...            output Term -> Factor TermTail
+  46  $ StmtList ; ExprTail TermTail Factor             rate * 2 ; int bad ...            output Factor -> id
+  47  $ StmtList ; ExprTail TermTail id                 rate * 2 ; int bad ...            match 'rate'
+  48  $ StmtList ; ExprTail TermTail                    * 2 ; int bad = ...               output TermTail -> * Factor TermTail
+  49  $ StmtList ; ExprTail TermTail Factor *           * 2 ; int bad = ...               match '*'
+  50  $ StmtList ; ExprTail TermTail Factor             2 ; int bad = 7.0 ...             output Factor -> int_const
+  51  $ StmtList ; ExprTail TermTail int_const          2 ; int bad = 7.0 ...             match '2'
+  52  $ StmtList ; ExprTail TermTail                    ; int bad = 7.0 ; ...             output TermTail -> ε
+  53  $ StmtList ; ExprTail                             ; int bad = 7.0 ; ...             output ExprTail -> ε
+  54  $ StmtList ;                                      ; int bad = 7.0 ; ...             match ';'
+  55  $ StmtList                                        int bad = 7.0 ; rate ...          output StmtList -> Stmt StmtList
+  56  $ StmtList Stmt                                   int bad = 7.0 ; rate ...          output Stmt -> Decl ;
+  57  $ StmtList ; Decl                                 int bad = 7.0 ; rate ...          output Decl -> Type DeclList
+  58  $ StmtList ; DeclList Type                        int bad = 7.0 ; rate ...          output Type -> int
+  59  $ StmtList ; DeclList int                         int bad = 7.0 ; rate ...          match 'int'
+  60  $ StmtList ; DeclList                             bad = 7.0 ; rate = ...            output DeclList -> Declarator DeclListTail
+  61  $ StmtList ; DeclListTail Declarator              bad = 7.0 ; rate = ...            output Declarator -> id DeclInit
+  62  $ StmtList ; DeclListTail DeclInit id             bad = 7.0 ; rate = ...            match 'bad'
+  63  $ StmtList ; DeclListTail DeclInit                = 7.0 ; rate = rate ...           output DeclInit -> = Expr
+  64  $ StmtList ; DeclListTail Expr =                  = 7.0 ; rate = rate ...           match '='
+  65  $ StmtList ; DeclListTail Expr                    7.0 ; rate = rate % ...           output Expr -> Term ExprTail
+  66  $ StmtList ; DeclListTail ExprTail Term           7.0 ; rate = rate % ...           output Term -> Factor TermTail
+  67  ...tList ; DeclListTail ExprTail TermTail Factor  7.0 ; rate = rate % ...           output Factor -> float_const
+  68  ... ; DeclListTail ExprTail TermTail float_const  7.0 ; rate = rate % ...           match '7.0'
+  69  $ StmtList ; DeclListTail ExprTail TermTail       ; rate = rate % 2 ...             output TermTail -> ε
+  70  $ StmtList ; DeclListTail ExprTail                ; rate = rate % 2 ...             output ExprTail -> ε
+  71  $ StmtList ; DeclListTail                         ; rate = rate % 2 ...             output DeclListTail -> ε
+  72  $ StmtList ;                                      ; rate = rate % 2 ...             match ';'
+  73  $ StmtList                                        rate = rate % 2 ; ...             output StmtList -> Stmt StmtList
+  74  $ StmtList Stmt                                   rate = rate % 2 ; ...             output Stmt -> Assign ;
+  75  $ StmtList ; Assign                               rate = rate % 2 ; ...             output Assign -> id AssignTail
+  76  $ StmtList ; AssignTail id                        rate = rate % 2 ; ...             match 'rate'
+  77  $ StmtList ; AssignTail                           = rate % 2 ; $                    output AssignTail -> = Expr
+  78  $ StmtList ; Expr =                               = rate % 2 ; $                    match '='
+  79  $ StmtList ; Expr                                 rate % 2 ; $                      output Expr -> Term ExprTail
+  80  $ StmtList ; ExprTail Term                        rate % 2 ; $                      output Term -> Factor TermTail
+  81  $ StmtList ; ExprTail TermTail Factor             rate % 2 ; $                      output Factor -> id
+  82  $ StmtList ; ExprTail TermTail id                 rate % 2 ; $                      match 'rate'
+  83  $ StmtList ; ExprTail TermTail                    % 2 ; $                           output TermTail -> % Factor TermTail
+  84  $ StmtList ; ExprTail TermTail Factor %           % 2 ; $                           match '%'
+  85  $ StmtList ; ExprTail TermTail Factor             2 ; $                             output Factor -> int_const
+  86  $ StmtList ; ExprTail TermTail int_const          2 ; $                             match '2'
+  87  $ StmtList ; ExprTail TermTail                    ; $                               output TermTail -> ε
+  88  $ StmtList ; ExprTail                             ; $                               output ExprTail -> ε
+  89  $ StmtList ;                                      ; $                               match ';'
+  90  $ StmtList                                        $                                 output StmtList -> ε
+  91  $                                                 $                                 ACCEPT
+
+Parse tree:
+Program
+└── StmtList
+    ├── Stmt
+    │   ├── Decl
+    │   │   ├── Type
+    │   │   │   └── 'int'
+    │   │   └── DeclList
+    │   │       ├── Declarator
+    │   │       │   ├── id (count)
+    │   │       │   └── DeclInit
+    │   │       │       ├── '='
+    │   │       │       └── Expr
+    │   │       │           ├── Term
+    │   │       │           │   ├── Factor
+    │   │       │           │   │   └── int_const (3)
+    │   │       │           │   └── TermTail
+    │   │       │           │       └── ε
+    │   │       │           └── ExprTail
+    │   │       │               └── ε
+    │   │       └── DeclListTail
+    │   │           └── ε
+    │   └── ';'
+    └── StmtList
+        ├── Stmt
+        │   ├── Decl
+        │   │   ├── Type
+        │   │   │   └── 'float'
+        │   │   └── DeclList
+        │   │       ├── Declarator
+        │   │       │   ├── id (rate)
+        │   │       │   └── DeclInit
+        │   │       │       ├── '='
+        │   │       │       └── Expr
+        │   │       │           ├── Term
+        │   │       │           │   ├── Factor
+        │   │       │           │   │   └── float_const (2.5)
+        │   │       │           │   └── TermTail
+        │   │       │           │       └── ε
+        │   │       │           └── ExprTail
+        │   │       │               └── ε
+        │   │       └── DeclListTail
+        │   │           └── ε
+        │   └── ';'
+        └── StmtList
+            ├── Stmt
+            │   ├── Assign
+            │   │   ├── id (count)
+            │   │   └── AssignTail
+            │   │       ├── '='
+            │   │       └── Expr
+            │   │           ├── Term
+            │   │           │   ├── Factor
+            │   │           │   │   └── id (rate)
+            │   │           │   └── TermTail
+            │   │           │       ├── '*'
+            │   │           │       ├── Factor
+            │   │           │       │   └── int_const (2)
+            │   │           │       └── TermTail
+            │   │           │           └── ε
+            │   │           └── ExprTail
+            │   │               └── ε
+            │   └── ';'
+            └── StmtList
+                ├── Stmt
+                │   ├── Decl
+                │   │   ├── Type
+                │   │   │   └── 'int'
+                │   │   └── DeclList
+                │   │       ├── Declarator
+                │   │       │   ├── id (bad)
+                │   │       │   └── DeclInit
+                │   │       │       ├── '='
+                │   │       │       └── Expr
+                │   │       │           ├── Term
+                │   │       │           │   ├── Factor
+                │   │       │           │   │   └── float_const (7.0)
+                │   │       │           │   └── TermTail
+                │   │       │           │       └── ε
+                │   │       │           └── ExprTail
+                │   │       │               └── ε
+                │   │       └── DeclListTail
+                │   │           └── ε
+                │   └── ';'
+                └── StmtList
+                    ├── Stmt
+                    │   ├── Assign
+                    │   │   ├── id (rate)
+                    │   │   └── AssignTail
+                    │   │       ├── '='
+                    │   │       └── Expr
+                    │   │           ├── Term
+                    │   │           │   ├── Factor
+                    │   │           │   │   └── id (rate)
+                    │   │           │   └── TermTail
+                    │   │           │       ├── '%'
+                    │   │           │       ├── Factor
+                    │   │           │       │   └── int_const (2)
+                    │   │           │       └── TermTail
+                    │   │           │           └── ε
+                    │   │           └── ExprTail
+                    │   │               └── ε
+                    │   └── ';'
+                    └── StmtList
+                        └── ε
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - LR parser, variant SLR(1) (grammar G)
+==========================================================================================
+LR PARSE TRACE (variant SLR(1), grammar G)
+
+STEP  STACK (symbol state ...)                            INPUT                             ACTION
+-----------------------------------------------------------------------------------------------------------------------------
+   1  0                                                   int count = 3 ; float ...         reduce StmtList -> ε
+   2  0 StmtList 2                                        int count = 3 ; float ...         shift 'int', go to 8
+   3  0 StmtList 2 int 8                                  count = 3 ; float rate ...        reduce Type -> int
+   4  0 StmtList 2 Type 7                                 count = 3 ; float rate ...        shift 'count', go to 16
+   5  0 StmtList 2 Type 7 id 16                           = 3 ; float rate = ...            shift '=', go to 22
+   6  0 StmtList 2 Type 7 id 16 = 22                      3 ; float rate = 2.5 ...          shift '3', go to 28
+   7  0 StmtList 2 Type 7 id 16 = 22 int_const 28         ; float rate = 2.5 ; ...          reduce Factor -> int_const
+   8  0 StmtList 2 Type 7 id 16 = 22 Factor 25            ; float rate = 2.5 ; ...          reduce Term -> Factor
+   9  0 StmtList 2 Type 7 id 16 = 22 Term 24              ; float rate = 2.5 ; ...          reduce Expr -> Term
+  10  0 StmtList 2 Type 7 id 16 = 22 Expr 34              ; float rate = 2.5 ; ...          reduce Declarator -> id = Expr
+  11  0 StmtList 2 Type 7 Declarator 15                   ; float rate = 2.5 ; ...          reduce DeclList -> Declarator
+  12  0 StmtList 2 Type 7 DeclList 14                     ; float rate = 2.5 ; ...          reduce Decl -> Type DeclList
+  13  0 StmtList 2 Decl 4                                 ; float rate = 2.5 ; ...          shift ';', go to 12
+  14  0 StmtList 2 Decl 4 ; 12                            float rate = 2.5 ; count ...      reduce Stmt -> Decl ;
+  15  0 StmtList 2 Stmt 3                                 float rate = 2.5 ; count ...      reduce StmtList -> StmtList Stmt
+  16  0 StmtList 2                                        float rate = 2.5 ; count ...      shift 'float', go to 9
+  17  0 StmtList 2 float 9                                rate = 2.5 ; count = ...          reduce Type -> float
+  18  0 StmtList 2 Type 7                                 rate = 2.5 ; count = ...          shift 'rate', go to 16
+  19  0 StmtList 2 Type 7 id 16                           = 2.5 ; count = rate ...          shift '=', go to 22
+  20  0 StmtList 2 Type 7 id 16 = 22                      2.5 ; count = rate * ...          shift '2.5', go to 29
+  21  0 StmtList 2 Type 7 id 16 = 22 float_const 29       ; count = rate * 2 ...            reduce Factor -> float_const
+  22  0 StmtList 2 Type 7 id 16 = 22 Factor 25            ; count = rate * 2 ...            reduce Term -> Factor
+  23  0 StmtList 2 Type 7 id 16 = 22 Term 24              ; count = rate * 2 ...            reduce Expr -> Term
+  24  0 StmtList 2 Type 7 id 16 = 22 Expr 34              ; count = rate * 2 ...            reduce Declarator -> id = Expr
+  25  0 StmtList 2 Type 7 Declarator 15                   ; count = rate * 2 ...            reduce DeclList -> Declarator
+  26  0 StmtList 2 Type 7 DeclList 14                     ; count = rate * 2 ...            reduce Decl -> Type DeclList
+  27  0 StmtList 2 Decl 4                                 ; count = rate * 2 ...            shift ';', go to 12
+  28  0 StmtList 2 Decl 4 ; 12                            count = rate * 2 ; ...            reduce Stmt -> Decl ;
+  29  0 StmtList 2 Stmt 3                                 count = rate * 2 ; ...            reduce StmtList -> StmtList Stmt
+  30  0 StmtList 2                                        count = rate * 2 ; ...            shift 'count', go to 10
+  31  0 StmtList 2 id 10                                  = rate * 2 ; int ...              shift '=', go to 17
+  32  0 StmtList 2 id 10 = 17                             rate * 2 ; int bad ...            shift 'rate', go to 27
+  33  0 StmtList 2 id 10 = 17 id 27                       * 2 ; int bad = ...               reduce Factor -> id
+  34  0 StmtList 2 id 10 = 17 Factor 25                   * 2 ; int bad = ...               reduce Term -> Factor
+  35  0 StmtList 2 id 10 = 17 Term 24                     * 2 ; int bad = ...               shift '*', go to 37
+  36  0 StmtList 2 id 10 = 17 Term 24 * 37                2 ; int bad = 7.0 ...             shift '2', go to 28
+  37  0 StmtList 2 id 10 = 17 Term 24 * 37 int_const 28   ; int bad = 7.0 ; ...             reduce Factor -> int_const
+  38  0 StmtList 2 id 10 = 17 Term 24 * 37 Factor 44      ; int bad = 7.0 ; ...             reduce Term -> Term * Factor
+  39  0 StmtList 2 id 10 = 17 Term 24                     ; int bad = 7.0 ; ...             reduce Expr -> Term
+  40  0 StmtList 2 id 10 = 17 Expr 23                     ; int bad = 7.0 ; ...             reduce Assign -> id = Expr
+  41  0 StmtList 2 Assign 5                               ; int bad = 7.0 ; ...             shift ';', go to 13
+  42  0 StmtList 2 Assign 5 ; 13                          int bad = 7.0 ; rate ...          reduce Stmt -> Assign ;
+  43  0 StmtList 2 Stmt 3                                 int bad = 7.0 ; rate ...          reduce StmtList -> StmtList Stmt
+  44  0 StmtList 2                                        int bad = 7.0 ; rate ...          shift 'int', go to 8
+  45  0 StmtList 2 int 8                                  bad = 7.0 ; rate = ...            reduce Type -> int
+  46  0 StmtList 2 Type 7                                 bad = 7.0 ; rate = ...            shift 'bad', go to 16
+  47  0 StmtList 2 Type 7 id 16                           = 7.0 ; rate = rate ...           shift '=', go to 22
+  48  0 StmtList 2 Type 7 id 16 = 22                      7.0 ; rate = rate % ...           shift '7.0', go to 29
+  49  0 StmtList 2 Type 7 id 16 = 22 float_const 29       ; rate = rate % 2 ...             reduce Factor -> float_const
+  50  0 StmtList 2 Type 7 id 16 = 22 Factor 25            ; rate = rate % 2 ...             reduce Term -> Factor
+  51  0 StmtList 2 Type 7 id 16 = 22 Term 24              ; rate = rate % 2 ...             reduce Expr -> Term
+  52  0 StmtList 2 Type 7 id 16 = 22 Expr 34              ; rate = rate % 2 ...             reduce Declarator -> id = Expr
+  53  0 StmtList 2 Type 7 Declarator 15                   ; rate = rate % 2 ...             reduce DeclList -> Declarator
+  54  0 StmtList 2 Type 7 DeclList 14                     ; rate = rate % 2 ...             reduce Decl -> Type DeclList
+  55  0 StmtList 2 Decl 4                                 ; rate = rate % 2 ...             shift ';', go to 12
+  56  0 StmtList 2 Decl 4 ; 12                            rate = rate % 2 ; ...             reduce Stmt -> Decl ;
+  57  0 StmtList 2 Stmt 3                                 rate = rate % 2 ; ...             reduce StmtList -> StmtList Stmt
+  58  0 StmtList 2                                        rate = rate % 2 ; ...             shift 'rate', go to 10
+  59  0 StmtList 2 id 10                                  = rate % 2 ; $                    shift '=', go to 17
+  60  0 StmtList 2 id 10 = 17                             rate % 2 ; $                      shift 'rate', go to 27
+  61  0 StmtList 2 id 10 = 17 id 27                       % 2 ; $                           reduce Factor -> id
+  62  0 StmtList 2 id 10 = 17 Factor 25                   % 2 ; $                           reduce Term -> Factor
+  63  0 StmtList 2 id 10 = 17 Term 24                     % 2 ; $                           shift '%', go to 39
+  64  0 StmtList 2 id 10 = 17 Term 24 % 39                2 ; $                             shift '2', go to 28
+  65  0 StmtList 2 id 10 = 17 Term 24 % 39 int_const 28   ; $                               reduce Factor -> int_const
+  66  0 StmtList 2 id 10 = 17 Term 24 % 39 Factor 46      ; $                               reduce Term -> Term % Factor
+  67  0 StmtList 2 id 10 = 17 Term 24                     ; $                               reduce Expr -> Term
+  68  0 StmtList 2 id 10 = 17 Expr 23                     ; $                               reduce Assign -> id = Expr
+  69  0 StmtList 2 Assign 5                               ; $                               shift ';', go to 13
+  70  0 StmtList 2 Assign 5 ; 13                          $                                 reduce Stmt -> Assign ;
+  71  0 StmtList 2 Stmt 3                                 $                                 reduce StmtList -> StmtList Stmt
+  72  0 StmtList 2                                        $                                 reduce Program -> StmtList
+  73  0 Program 1                                         $                                 ACCEPT
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   ├── StmtList
+    │   │   │   │   ├── StmtList
+    │   │   │   │   │   └── ε
+    │   │   │   │   └── Stmt
+    │   │   │   │       ├── Decl
+    │   │   │   │       │   ├── Type
+    │   │   │   │       │   │   └── 'int'
+    │   │   │   │       │   └── DeclList
+    │   │   │   │       │       └── Declarator
+    │   │   │   │       │           ├── id (count)
+    │   │   │   │       │           ├── '='
+    │   │   │   │       │           └── Expr
+    │   │   │   │       │               └── Term
+    │   │   │   │       │                   └── Factor
+    │   │   │   │       │                       └── int_const (3)
+    │   │   │   │       └── ';'
+    │   │   │   └── Stmt
+    │   │   │       ├── Decl
+    │   │   │       │   ├── Type
+    │   │   │       │   │   └── 'float'
+    │   │   │       │   └── DeclList
+    │   │   │       │       └── Declarator
+    │   │   │       │           ├── id (rate)
+    │   │   │       │           ├── '='
+    │   │   │       │           └── Expr
+    │   │   │       │               └── Term
+    │   │   │       │                   └── Factor
+    │   │   │       │                       └── float_const (2.5)
+    │   │   │       └── ';'
+    │   │   └── Stmt
+    │   │       ├── Assign
+    │   │       │   ├── id (count)
+    │   │       │   ├── '='
+    │   │       │   └── Expr
+    │   │       │       └── Term
+    │   │       │           ├── Term
+    │   │       │           │   └── Factor
+    │   │       │           │       └── id (rate)
+    │   │       │           ├── '*'
+    │   │       │           └── Factor
+    │   │       │               └── int_const (2)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'int'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           ├── id (bad)
+    │       │           ├── '='
+    │       │           └── Expr
+    │       │               └── Term
+    │       │                   └── Factor
+    │       │                       └── float_const (7.0)
+    │       └── ';'
+    └── Stmt
+        ├── Assign
+        │   ├── id (rate)
+        │   ├── '='
+        │   └── Expr
+        │       └── Term
+        │           ├── Term
+        │           │   └── Factor
+        │           │       └── id (rate)
+        │           ├── '%'
+        │           └── Factor
+        │               └── int_const (2)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - SUMMARY
+==========================================================================================
+Left-Most Derivation (LMD)       ACCEPTED
+Right-Most Derivation (RMD)      ACCEPTED
+LL(1) predictive parser          ACCEPTED
+LR parser, variant SLR(1)        ACCEPTED
+
+==========================================================================================
+  PHASE 3 - SYMBOL TABLE (after semantic analysis)
+==========================================================================================
+NAME       TYPE   SCOPE   DECLARED AT
+----------------------------------------
+count      int    global  line 2, col 5
+rate       float  global  line 3, col 7
+bad        int    global  line 5, col 5
+
+==========================================================================================
+  PHASE 3 - SEMANTIC ERRORS
+==========================================================================================
+[SEMANTIC ERROR] TYPE_MISMATCH at line 4, col 1: float value assigned to int variable 'count'  (in: count = (rate * 2))
+[SEMANTIC ERROR] TYPE_MISMATCH at line 5, col 5: float value used to initialise int 'bad'  (in: bad = 7.0)
+[SEMANTIC ERROR] INVALID_OPERAND at line 6, col 13: '%' needs int operands, got float % int  (in: (rate % 2))
+
+FINAL RESULT: SEMANTIC ERRORS

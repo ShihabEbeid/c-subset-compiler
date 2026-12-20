@@ -1,0 +1,465 @@
+==========================================================================================
+  SOURCE PROGRAM
+==========================================================================================
+  1 | // SEMANTIC ERROR 2: the same name declared twice
+  2 | int x = 1;
+  3 | float y;
+  4 | int x = 2;
+
+==========================================================================================
+  PHASE 1 - TOKENS
+==========================================================================================
+   #  TOKEN TYPE   LEXEME       LINE  COL
+------------------------------------------
+   1  int          int             2    1
+   2  id           x               2    5
+   3  =            =               2    7
+   4  int_const    1               2    9
+   5  ;            ;               2   10
+   6  float        float           3    1
+   7  id           y               3    7
+   8  ;            ;               3    8
+   9  int          int             4    1
+  10  id           x               4    5
+  11  =            =               4    7
+  12  int_const    2               4    9
+  13  ;            ;               4   10
+  14  $            $               5    1
+
+==========================================================================================
+  PHASE 1 - SYMBOL TABLE
+==========================================================================================
+NAME       TYPE   FIRST SEEN  OCCURRENCES (line:col)
+------------------------------------------------------------
+x          int    2:5         2:5, 4:5
+y          float  3:7         3:7
+
+==========================================================================================
+  PHASE 1 - LEXICAL ERRORS
+==========================================================================================
+No lexical errors.
+
+==========================================================================================
+  PHASE 2 - Left-Most Derivation (LMD) (grammar G)
+==========================================================================================
+LEFT-MOST DERIVATION (LMD)
+==========================
+Grammar: G (original).  Start symbol: Program.  Total steps: 26
+
+ STEP  PRODUCTION APPLIED                                    SENTENTIAL FORM
+----------------------------------------------------------------------------------------------------
+    0  (start)                                               Program
+    1  Program -> StmtList                                   =>lm StmtList
+    2  StmtList -> StmtList Stmt                             =>lm StmtList Stmt
+    3  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt
+    4  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt Stmt
+    5  StmtList -> ε                                         =>lm Stmt Stmt Stmt
+    6  Stmt -> Decl ;                                        =>lm Decl ; Stmt Stmt
+    7  Decl -> Type DeclList                                 =>lm Type DeclList ; Stmt Stmt
+    8  Type -> int                                           =>lm int DeclList ; Stmt Stmt
+    9  DeclList -> Declarator                                =>lm int Declarator ; Stmt Stmt
+   10  Declarator -> id = Expr                               =>lm int x = Expr ; Stmt Stmt
+   11  Expr -> Term                                          =>lm int x = Term ; Stmt Stmt
+   12  Term -> Factor                                        =>lm int x = Factor ; Stmt Stmt
+   13  Factor -> int_const                                   =>lm int x = 1 ; Stmt Stmt
+   14  Stmt -> Decl ;                                        =>lm int x = 1 ; Decl ; Stmt
+   15  Decl -> Type DeclList                                 =>lm int x = 1 ; Type DeclList ; Stmt
+   16  Type -> float                                         =>lm int x = 1 ; float DeclList ; Stmt
+   17  DeclList -> Declarator                                =>lm int x = 1 ; float Declarator ; Stmt
+   18  Declarator -> id                                      =>lm int x = 1 ; float y ; Stmt
+   19  Stmt -> Decl ;                                        =>lm int x = 1 ; float y ; Decl ;
+   20  Decl -> Type DeclList                                 =>lm int x = 1 ; float y ; Type DeclList ;
+   21  Type -> int                                           =>lm int x = 1 ; float y ; int DeclList ;
+   22  DeclList -> Declarator                                =>lm int x = 1 ; float y ; int Declarator ;
+   23  Declarator -> id = Expr                               =>lm int x = 1 ; float y ; int x = Expr ;
+   24  Expr -> Term                                          =>lm int x = 1 ; float y ; int x = Term ;
+   25  Term -> Factor                                        =>lm int x = 1 ; float y ; int x = Factor ;
+   26  Factor -> int_const                                   =>lm int x = 1 ; float y ; int x = 2 ;
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           ├── id (x)
+    │   │       │           ├── '='
+    │   │       │           └── Expr
+    │   │       │               └── Term
+    │   │       │                   └── Factor
+    │   │       │                       └── int_const (1)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'float'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           └── id (y)
+    │       └── ';'
+    └── Stmt
+        ├── Decl
+        │   ├── Type
+        │   │   └── 'int'
+        │   └── DeclList
+        │       └── Declarator
+        │           ├── id (x)
+        │           ├── '='
+        │           └── Expr
+        │               └── Term
+        │                   └── Factor
+        │                       └── int_const (2)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - Right-Most Derivation (RMD) (grammar G)
+==========================================================================================
+RIGHT-MOST DERIVATION (RMD)
+===========================
+Grammar: G (original).  Start symbol: Program.  Total steps: 26
+
+ STEP  PRODUCTION APPLIED                                    SENTENTIAL FORM
+----------------------------------------------------------------------------------------------------
+    0  (start)                                               Program
+    1  Program -> StmtList                                   =>rm StmtList
+    2  StmtList -> StmtList Stmt                             =>rm StmtList Stmt
+    3  Stmt -> Decl ;                                        =>rm StmtList Decl ;
+    4  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ;
+    5  DeclList -> Declarator                                =>rm StmtList Type Declarator ;
+    6  Declarator -> id = Expr                               =>rm StmtList Type x = Expr ;
+    7  Expr -> Term                                          =>rm StmtList Type x = Term ;
+    8  Term -> Factor                                        =>rm StmtList Type x = Factor ;
+    9  Factor -> int_const                                   =>rm StmtList Type x = 2 ;
+   10  Type -> int                                           =>rm StmtList int x = 2 ;
+   11  StmtList -> StmtList Stmt                             =>rm StmtList Stmt int x = 2 ;
+   12  Stmt -> Decl ;                                        =>rm StmtList Decl ; int x = 2 ;
+   13  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ; int x = 2 ;
+   14  DeclList -> Declarator                                =>rm StmtList Type Declarator ; int x = 2 ;
+   15  Declarator -> id                                      =>rm StmtList Type y ; int x = 2 ;
+   16  Type -> float                                         =>rm StmtList float y ; int x = 2 ;
+   17  StmtList -> StmtList Stmt                             =>rm StmtList Stmt float y ; int x = 2 ;
+   18  Stmt -> Decl ;                                        =>rm StmtList Decl ; float y ; int x = 2 ;
+   19  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ; float y ; int x = 2 ;
+   20  DeclList -> Declarator                                =>rm StmtList Type Declarator ; float y ; int x = 2 ;
+   21  Declarator -> id = Expr                               =>rm StmtList Type x = Expr ; float y ; int x = 2 ;
+   22  Expr -> Term                                          =>rm StmtList Type x = Term ; float y ; int x = 2 ;
+   23  Term -> Factor                                        =>rm StmtList Type x = Factor ; float y ; int x = 2 ;
+   24  Factor -> int_const                                   =>rm StmtList Type x = 1 ; float y ; int x = 2 ;
+   25  Type -> int                                           =>rm StmtList int x = 1 ; float y ; int x = 2 ;
+   26  StmtList -> ε                                         =>rm int x = 1 ; float y ; int x = 2 ;
+
+Reverse of the RMD = reductions a bottom-up parser performs (handle pruning):
+    1. reduce by  StmtList -> ε
+    2. reduce by  Type -> int
+    3. reduce by  Factor -> int_const
+    4. reduce by  Term -> Factor
+    5. reduce by  Expr -> Term
+    6. reduce by  Declarator -> id = Expr
+    7. reduce by  DeclList -> Declarator
+    8. reduce by  Decl -> Type DeclList
+    9. reduce by  Stmt -> Decl ;
+   10. reduce by  StmtList -> StmtList Stmt
+   11. reduce by  Type -> float
+   12. reduce by  Declarator -> id
+   13. reduce by  DeclList -> Declarator
+   14. reduce by  Decl -> Type DeclList
+   15. reduce by  Stmt -> Decl ;
+   16. reduce by  StmtList -> StmtList Stmt
+   17. reduce by  Type -> int
+   18. reduce by  Factor -> int_const
+   19. reduce by  Term -> Factor
+   20. reduce by  Expr -> Term
+   21. reduce by  Declarator -> id = Expr
+   22. reduce by  DeclList -> Declarator
+   23. reduce by  Decl -> Type DeclList
+   24. reduce by  Stmt -> Decl ;
+   25. reduce by  StmtList -> StmtList Stmt
+   26. reduce by  Program -> StmtList
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           ├── id (x)
+    │   │       │           ├── '='
+    │   │       │           └── Expr
+    │   │       │               └── Term
+    │   │       │                   └── Factor
+    │   │       │                       └── int_const (1)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'float'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           └── id (y)
+    │       └── ';'
+    └── Stmt
+        ├── Decl
+        │   ├── Type
+        │   │   └── 'int'
+        │   └── DeclList
+        │       └── Declarator
+        │           ├── id (x)
+        │           ├── '='
+        │           └── Expr
+        │               └── Term
+        │                   └── Factor
+        │                       └── int_const (2)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - LL(1) predictive parser (grammar G_LL)
+==========================================================================================
+LL(1) PREDICTIVE PARSE TRACE (grammar G_LL)
+
+STEP  STACK (top at right)                              INPUT                             ACTION
+------------------------------------------------------------------------------------------------------------------------
+   1  $ Program                                         int x = 1 ; float ...             output Program -> StmtList
+   2  $ StmtList                                        int x = 1 ; float ...             output StmtList -> Stmt StmtList
+   3  $ StmtList Stmt                                   int x = 1 ; float ...             output Stmt -> Decl ;
+   4  $ StmtList ; Decl                                 int x = 1 ; float ...             output Decl -> Type DeclList
+   5  $ StmtList ; DeclList Type                        int x = 1 ; float ...             output Type -> int
+   6  $ StmtList ; DeclList int                         int x = 1 ; float ...             match 'int'
+   7  $ StmtList ; DeclList                             x = 1 ; float y ...               output DeclList -> Declarator DeclListTail
+   8  $ StmtList ; DeclListTail Declarator              x = 1 ; float y ...               output Declarator -> id DeclInit
+   9  $ StmtList ; DeclListTail DeclInit id             x = 1 ; float y ...               match 'x'
+  10  $ StmtList ; DeclListTail DeclInit                = 1 ; float y ; ...               output DeclInit -> = Expr
+  11  $ StmtList ; DeclListTail Expr =                  = 1 ; float y ; ...               match '='
+  12  $ StmtList ; DeclListTail Expr                    1 ; float y ; int ...             output Expr -> Term ExprTail
+  13  $ StmtList ; DeclListTail ExprTail Term           1 ; float y ; int ...             output Term -> Factor TermTail
+  14  ...tList ; DeclListTail ExprTail TermTail Factor  1 ; float y ; int ...             output Factor -> int_const
+  15  ...st ; DeclListTail ExprTail TermTail int_const  1 ; float y ; int ...             match '1'
+  16  $ StmtList ; DeclListTail ExprTail TermTail       ; float y ; int x ...             output TermTail -> ε
+  17  $ StmtList ; DeclListTail ExprTail                ; float y ; int x ...             output ExprTail -> ε
+  18  $ StmtList ; DeclListTail                         ; float y ; int x ...             output DeclListTail -> ε
+  19  $ StmtList ;                                      ; float y ; int x ...             match ';'
+  20  $ StmtList                                        float y ; int x = ...             output StmtList -> Stmt StmtList
+  21  $ StmtList Stmt                                   float y ; int x = ...             output Stmt -> Decl ;
+  22  $ StmtList ; Decl                                 float y ; int x = ...             output Decl -> Type DeclList
+  23  $ StmtList ; DeclList Type                        float y ; int x = ...             output Type -> float
+  24  $ StmtList ; DeclList float                       float y ; int x = ...             match 'float'
+  25  $ StmtList ; DeclList                             y ; int x = 2 ...                 output DeclList -> Declarator DeclListTail
+  26  $ StmtList ; DeclListTail Declarator              y ; int x = 2 ...                 output Declarator -> id DeclInit
+  27  $ StmtList ; DeclListTail DeclInit id             y ; int x = 2 ...                 match 'y'
+  28  $ StmtList ; DeclListTail DeclInit                ; int x = 2 ; ...                 output DeclInit -> ε
+  29  $ StmtList ; DeclListTail                         ; int x = 2 ; ...                 output DeclListTail -> ε
+  30  $ StmtList ;                                      ; int x = 2 ; ...                 match ';'
+  31  $ StmtList                                        int x = 2 ; $                     output StmtList -> Stmt StmtList
+  32  $ StmtList Stmt                                   int x = 2 ; $                     output Stmt -> Decl ;
+  33  $ StmtList ; Decl                                 int x = 2 ; $                     output Decl -> Type DeclList
+  34  $ StmtList ; DeclList Type                        int x = 2 ; $                     output Type -> int
+  35  $ StmtList ; DeclList int                         int x = 2 ; $                     match 'int'
+  36  $ StmtList ; DeclList                             x = 2 ; $                         output DeclList -> Declarator DeclListTail
+  37  $ StmtList ; DeclListTail Declarator              x = 2 ; $                         output Declarator -> id DeclInit
+  38  $ StmtList ; DeclListTail DeclInit id             x = 2 ; $                         match 'x'
+  39  $ StmtList ; DeclListTail DeclInit                = 2 ; $                           output DeclInit -> = Expr
+  40  $ StmtList ; DeclListTail Expr =                  = 2 ; $                           match '='
+  41  $ StmtList ; DeclListTail Expr                    2 ; $                             output Expr -> Term ExprTail
+  42  $ StmtList ; DeclListTail ExprTail Term           2 ; $                             output Term -> Factor TermTail
+  43  ...tList ; DeclListTail ExprTail TermTail Factor  2 ; $                             output Factor -> int_const
+  44  ...st ; DeclListTail ExprTail TermTail int_const  2 ; $                             match '2'
+  45  $ StmtList ; DeclListTail ExprTail TermTail       ; $                               output TermTail -> ε
+  46  $ StmtList ; DeclListTail ExprTail                ; $                               output ExprTail -> ε
+  47  $ StmtList ; DeclListTail                         ; $                               output DeclListTail -> ε
+  48  $ StmtList ;                                      ; $                               match ';'
+  49  $ StmtList                                        $                                 output StmtList -> ε
+  50  $                                                 $                                 ACCEPT
+
+Parse tree:
+Program
+└── StmtList
+    ├── Stmt
+    │   ├── Decl
+    │   │   ├── Type
+    │   │   │   └── 'int'
+    │   │   └── DeclList
+    │   │       ├── Declarator
+    │   │       │   ├── id (x)
+    │   │       │   └── DeclInit
+    │   │       │       ├── '='
+    │   │       │       └── Expr
+    │   │       │           ├── Term
+    │   │       │           │   ├── Factor
+    │   │       │           │   │   └── int_const (1)
+    │   │       │           │   └── TermTail
+    │   │       │           │       └── ε
+    │   │       │           └── ExprTail
+    │   │       │               └── ε
+    │   │       └── DeclListTail
+    │   │           └── ε
+    │   └── ';'
+    └── StmtList
+        ├── Stmt
+        │   ├── Decl
+        │   │   ├── Type
+        │   │   │   └── 'float'
+        │   │   └── DeclList
+        │   │       ├── Declarator
+        │   │       │   ├── id (y)
+        │   │       │   └── DeclInit
+        │   │       │       └── ε
+        │   │       └── DeclListTail
+        │   │           └── ε
+        │   └── ';'
+        └── StmtList
+            ├── Stmt
+            │   ├── Decl
+            │   │   ├── Type
+            │   │   │   └── 'int'
+            │   │   └── DeclList
+            │   │       ├── Declarator
+            │   │       │   ├── id (x)
+            │   │       │   └── DeclInit
+            │   │       │       ├── '='
+            │   │       │       └── Expr
+            │   │       │           ├── Term
+            │   │       │           │   ├── Factor
+            │   │       │           │   │   └── int_const (2)
+            │   │       │           │   └── TermTail
+            │   │       │           │       └── ε
+            │   │       │           └── ExprTail
+            │   │       │               └── ε
+            │   │       └── DeclListTail
+            │   │           └── ε
+            │   └── ';'
+            └── StmtList
+                └── ε
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - LR parser, variant SLR(1) (grammar G)
+==========================================================================================
+LR PARSE TRACE (variant SLR(1), grammar G)
+
+STEP  STACK (symbol state ...)                            INPUT                             ACTION
+-----------------------------------------------------------------------------------------------------------------------------
+   1  0                                                   int x = 1 ; float ...             reduce StmtList -> ε
+   2  0 StmtList 2                                        int x = 1 ; float ...             shift 'int', go to 8
+   3  0 StmtList 2 int 8                                  x = 1 ; float y ...               reduce Type -> int
+   4  0 StmtList 2 Type 7                                 x = 1 ; float y ...               shift 'x', go to 16
+   5  0 StmtList 2 Type 7 id 16                           = 1 ; float y ; ...               shift '=', go to 22
+   6  0 StmtList 2 Type 7 id 16 = 22                      1 ; float y ; int ...             shift '1', go to 28
+   7  0 StmtList 2 Type 7 id 16 = 22 int_const 28         ; float y ; int x ...             reduce Factor -> int_const
+   8  0 StmtList 2 Type 7 id 16 = 22 Factor 25            ; float y ; int x ...             reduce Term -> Factor
+   9  0 StmtList 2 Type 7 id 16 = 22 Term 24              ; float y ; int x ...             reduce Expr -> Term
+  10  0 StmtList 2 Type 7 id 16 = 22 Expr 34              ; float y ; int x ...             reduce Declarator -> id = Expr
+  11  0 StmtList 2 Type 7 Declarator 15                   ; float y ; int x ...             reduce DeclList -> Declarator
+  12  0 StmtList 2 Type 7 DeclList 14                     ; float y ; int x ...             reduce Decl -> Type DeclList
+  13  0 StmtList 2 Decl 4                                 ; float y ; int x ...             shift ';', go to 12
+  14  0 StmtList 2 Decl 4 ; 12                            float y ; int x = ...             reduce Stmt -> Decl ;
+  15  0 StmtList 2 Stmt 3                                 float y ; int x = ...             reduce StmtList -> StmtList Stmt
+  16  0 StmtList 2                                        float y ; int x = ...             shift 'float', go to 9
+  17  0 StmtList 2 float 9                                y ; int x = 2 ...                 reduce Type -> float
+  18  0 StmtList 2 Type 7                                 y ; int x = 2 ...                 shift 'y', go to 16
+  19  0 StmtList 2 Type 7 id 16                           ; int x = 2 ; ...                 reduce Declarator -> id
+  20  0 StmtList 2 Type 7 Declarator 15                   ; int x = 2 ; ...                 reduce DeclList -> Declarator
+  21  0 StmtList 2 Type 7 DeclList 14                     ; int x = 2 ; ...                 reduce Decl -> Type DeclList
+  22  0 StmtList 2 Decl 4                                 ; int x = 2 ; ...                 shift ';', go to 12
+  23  0 StmtList 2 Decl 4 ; 12                            int x = 2 ; $                     reduce Stmt -> Decl ;
+  24  0 StmtList 2 Stmt 3                                 int x = 2 ; $                     reduce StmtList -> StmtList Stmt
+  25  0 StmtList 2                                        int x = 2 ; $                     shift 'int', go to 8
+  26  0 StmtList 2 int 8                                  x = 2 ; $                         reduce Type -> int
+  27  0 StmtList 2 Type 7                                 x = 2 ; $                         shift 'x', go to 16
+  28  0 StmtList 2 Type 7 id 16                           = 2 ; $                           shift '=', go to 22
+  29  0 StmtList 2 Type 7 id 16 = 22                      2 ; $                             shift '2', go to 28
+  30  0 StmtList 2 Type 7 id 16 = 22 int_const 28         ; $                               reduce Factor -> int_const
+  31  0 StmtList 2 Type 7 id 16 = 22 Factor 25            ; $                               reduce Term -> Factor
+  32  0 StmtList 2 Type 7 id 16 = 22 Term 24              ; $                               reduce Expr -> Term
+  33  0 StmtList 2 Type 7 id 16 = 22 Expr 34              ; $                               reduce Declarator -> id = Expr
+  34  0 StmtList 2 Type 7 Declarator 15                   ; $                               reduce DeclList -> Declarator
+  35  0 StmtList 2 Type 7 DeclList 14                     ; $                               reduce Decl -> Type DeclList
+  36  0 StmtList 2 Decl 4                                 ; $                               shift ';', go to 12
+  37  0 StmtList 2 Decl 4 ; 12                            $                                 reduce Stmt -> Decl ;
+  38  0 StmtList 2 Stmt 3                                 $                                 reduce StmtList -> StmtList Stmt
+  39  0 StmtList 2                                        $                                 reduce Program -> StmtList
+  40  0 Program 1                                         $                                 ACCEPT
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           ├── id (x)
+    │   │       │           ├── '='
+    │   │       │           └── Expr
+    │   │       │               └── Term
+    │   │       │                   └── Factor
+    │   │       │                       └── int_const (1)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'float'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           └── id (y)
+    │       └── ';'
+    └── Stmt
+        ├── Decl
+        │   ├── Type
+        │   │   └── 'int'
+        │   └── DeclList
+        │       └── Declarator
+        │           ├── id (x)
+        │           ├── '='
+        │           └── Expr
+        │               └── Term
+        │                   └── Factor
+        │                       └── int_const (2)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - SUMMARY
+==========================================================================================
+Left-Most Derivation (LMD)       ACCEPTED
+Right-Most Derivation (RMD)      ACCEPTED
+LL(1) predictive parser          ACCEPTED
+LR parser, variant SLR(1)        ACCEPTED
+
+==========================================================================================
+  PHASE 3 - SYMBOL TABLE (after semantic analysis)
+==========================================================================================
+NAME       TYPE   SCOPE   DECLARED AT
+----------------------------------------
+x          int    global  line 2, col 5
+y          float  global  line 3, col 7
+
+==========================================================================================
+  PHASE 3 - SEMANTIC ERRORS
+==========================================================================================
+[SEMANTIC ERROR] REDECLARATION at line 4, col 5: 'x' was already declared on line 2  (in: int x)
+
+FINAL RESULT: SEMANTIC ERRORS

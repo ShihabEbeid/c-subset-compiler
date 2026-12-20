@@ -1,0 +1,10 @@
+[project]
+name = "c-subset-compiler"
+version = "1.0.0"
+description = "Front-end compiler simulator for a subset of C"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.ruff]
+line-length = 100

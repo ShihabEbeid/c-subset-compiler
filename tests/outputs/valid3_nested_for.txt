@@ -1,0 +1,1264 @@
+==========================================================================================
+  SOURCE PROGRAM
+==========================================================================================
+  1 | // VALID 3: nested for loops (one counts up with i = i + 1, one counts down with j--)
+  2 | int i;
+  3 | int total = 0;
+  4 | for (i = 1; i <= 3; i = i + 1) {
+  5 |     for (int j = 5; j > i; j--) {
+  6 |         total = total + i * j;
+  7 |     }
+  8 | }
+
+==========================================================================================
+  PHASE 1 - TOKENS
+==========================================================================================
+   #  TOKEN TYPE   LEXEME       LINE  COL
+------------------------------------------
+   1  int          int             2    1
+   2  id           i               2    5
+   3  ;            ;               2    6
+   4  int          int             3    1
+   5  id           total           3    5
+   6  =            =               3   11
+   7  int_const    0               3   13
+   8  ;            ;               3   14
+   9  for          for             4    1
+  10  (            (               4    5
+  11  id           i               4    6
+  12  =            =               4    8
+  13  int_const    1               4   10
+  14  ;            ;               4   11
+  15  id           i               4   13
+  16  <=           <=              4   15
+  17  int_const    3               4   18
+  18  ;            ;               4   19
+  19  id           i               4   21
+  20  =            =               4   23
+  21  id           i               4   25
+  22  +            +               4   27
+  23  int_const    1               4   29
+  24  )            )               4   30
+  25  {            {               4   32
+  26  for          for             5    5
+  27  (            (               5    9
+  28  int          int             5   10
+  29  id           j               5   14
+  30  =            =               5   16
+  31  int_const    5               5   18
+  32  ;            ;               5   19
+  33  id           j               5   21
+  34  >            >               5   23
+  35  id           i               5   25
+  36  ;            ;               5   26
+  37  id           j               5   28
+  38  --           --              5   29
+  39  )            )               5   31
+  40  {            {               5   33
+  41  id           total           6    9
+  42  =            =               6   15
+  43  id           total           6   17
+  44  +            +               6   23
+  45  id           i               6   25
+  46  *            *               6   27
+  47  id           j               6   29
+  48  ;            ;               6   30
+  49  }            }               7    5
+  50  }            }               8    1
+  51  $            $               9    1
+
+==========================================================================================
+  PHASE 1 - SYMBOL TABLE
+==========================================================================================
+NAME       TYPE   FIRST SEEN  OCCURRENCES (line:col)
+------------------------------------------------------------
+i          int    2:5         2:5, 4:6, 4:13, 4:21, 4:25, 5:25, 6:25
+total      int    3:5         3:5, 6:9, 6:17
+j          int    5:14        5:14, 5:21, 5:28, 6:29
+
+==========================================================================================
+  PHASE 1 - LEXICAL ERRORS
+==========================================================================================
+No lexical errors.
+
+==========================================================================================
+  PHASE 2 - Left-Most Derivation (LMD) (grammar G)
+==========================================================================================
+LEFT-MOST DERIVATION (LMD)
+==========================
+Grammar: G (original).  Start symbol: Program.  Total steps: 73
+
+ STEP  PRODUCTION APPLIED                                    SENTENTIAL FORM
+----------------------------------------------------------------------------------------------------
+    0  (start)                                               Program
+    1  Program -> StmtList                                   =>lm StmtList
+    2  StmtList -> StmtList Stmt                             =>lm StmtList Stmt
+    3  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt
+    4  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt Stmt
+    5  StmtList -> ε                                         =>lm Stmt Stmt Stmt
+    6  Stmt -> Decl ;                                        =>lm Decl ; Stmt Stmt
+    7  Decl -> Type DeclList                                 =>lm Type DeclList ; Stmt Stmt
+    8  Type -> int                                           =>lm int DeclList ; Stmt Stmt
+    9  DeclList -> Declarator                                =>lm int Declarator ; Stmt Stmt
+   10  Declarator -> id                                      =>lm int i ; Stmt Stmt
+   11  Stmt -> Decl ;                                        =>lm int i ; Decl ; Stmt
+   12  Decl -> Type DeclList                                 =>lm int i ; Type DeclList ; Stmt
+   13  Type -> int                                           =>lm int i ; int DeclList ; Stmt
+   14  DeclList -> Declarator                                =>lm int i ; int Declarator ; Stmt
+   15  Declarator -> id = Expr                               =>lm int i ; int total = Expr ; Stmt
+   16  Expr -> Term                                          =>lm int i ; int total = Term ; Stmt
+   17  Term -> Factor                                        =>lm int i ; int total = Factor ; Stmt
+   18  Factor -> int_const                                   =>lm int i ; int total = 0 ; Stmt
+   19  Stmt -> ForStmt                                       =>lm int i ; int total = 0 ; ForStmt
+   20  ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }  =>lm int i ; int total = 0 ; for ( ForInit ; Cond ; Assign ) { StmtList }
+   21  ForInit -> Assign                                     =>lm int i ; int total = 0 ; for ( Assign ; Cond ; Assign ) { StmtList }
+   22  Assign -> id = Expr                                   =>lm int i ; int total = 0 ; for ( i = Expr ; Cond ; Assign ) { StmtList }
+   23  Expr -> Term                                          =>lm int i ; int total = 0 ; for ( i = Term ; Cond ; Assign ) { StmtList }
+   24  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = Factor ; Cond ; Assign ) { StmtList }
+   25  Factor -> int_const                                   =>lm int i ; int total = 0 ; for ( i = 1 ; Cond ; Assign ) { StmtList }
+   26  Cond -> Expr RelOp Expr                               =>lm int i ; int total = 0 ; for ( i = 1 ; Expr RelOp Expr ; Assign ) { StmtList }
+   27  Expr -> Term                                          =>lm int i ; int total = 0 ; for ( i = 1 ; Term RelOp Expr ; Assign ) { StmtList }
+   28  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; Factor RelOp Expr ; Assign ) { StmtList }
+   29  Factor -> id                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i RelOp Expr ; Assign ) { StmtList }
+   30  RelOp -> <=                                           =>lm int i ; int total = 0 ; for ( i = 1 ; i <= Expr ; Assign ) { StmtList }
+   31  Expr -> Term                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= Term ; Assign ) { StmtList }
+   32  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; i <= Factor ; Assign ) { StmtList }
+   33  Factor -> int_const                                   =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; Assign ) { StmtList }
+   34  Assign -> id = Expr                                   =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = Expr ) { StmtList }
+   35  Expr -> Expr + Term                                   =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = Expr + Term ) { StmtList }
+   36  Expr -> Term                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = Term + Term ) { StmtList }
+   37  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = Factor + Term ) { StmtList }
+   38  Factor -> id                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + Term ) { StmtList }
+   39  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + Factor ) { StmtList }
+   40  Factor -> int_const                                   =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { StmtList }
+   41  StmtList -> StmtList Stmt                             =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { StmtList Stmt }
+   42  StmtList -> ε                                         =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { Stmt }
+   43  Stmt -> ForStmt                                       =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { ForStmt }
+   44  ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }  =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( ForInit ; Cond ; Assign ) { StmtList } }
+   45  ForInit -> Decl                                       =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( Decl ; Cond ; Assign ) { StmtList } }
+   46  Decl -> Type DeclList                                 =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( Type DeclList ; Cond ; Assign ) { StmtList } }
+   47  Type -> int                                           =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int DeclList ; Cond ; Assign ) { StmtList } }
+   48  DeclList -> Declarator                                =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int Declarator ; Cond ; Assign ) { StmtList } }
+   49  Declarator -> id = Expr                               =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = Expr ; Cond ; Assign ) { StmtList } }
+   50  Expr -> Term                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = Term ; Cond ; Assign ) { StmtList } }
+   51  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = Factor ; Cond ; Assign ) { StmtList } }
+   52  Factor -> int_const                                   =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; Cond ; Assign ) { StmtList } }
+   53  Cond -> Expr RelOp Expr                               =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; Expr RelOp Expr ; Assign ) { StmtList } }
+   54  Expr -> Term                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; Term RelOp Expr ; Assign ) { StmtList } }
+   55  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; Factor RelOp Expr ; Assign ) { StmtList } }
+   56  Factor -> id                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j RelOp Expr ; Assign ) { StmtList } }
+   57  RelOp -> >                                            =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > Expr ; Assign ) { StmtList } }
+   58  Expr -> Term                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > Term ; Assign ) { StmtList } }
+   59  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > Factor ; Assign ) { StmtList } }
+   60  Factor -> id                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; Assign ) { StmtList } }
+   61  Assign -> id --                                       =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { StmtList } }
+   62  StmtList -> StmtList Stmt                             =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { StmtList Stmt } }
+   63  StmtList -> ε                                         =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { Stmt } }
+   64  Stmt -> Assign ;                                      =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { Assign ; } }
+   65  Assign -> id = Expr                                   =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = Expr ; } }
+   66  Expr -> Expr + Term                                   =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = Expr + Term ; } }
+   67  Expr -> Term                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = Term + Term ; } }
+   68  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = Factor + Term ; } }
+   69  Factor -> id                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + Term ; } }
+   70  Term -> Term * Factor                                 =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + Term * Factor ; } }
+   71  Term -> Factor                                        =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + Factor * Factor ; } }
+   72  Factor -> id                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * Factor ; } }
+   73  Factor -> id                                          =>lm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           └── id (i)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'int'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           ├── id (total)
+    │       │           ├── '='
+    │       │           └── Expr
+    │       │               └── Term
+    │       │                   └── Factor
+    │       │                       └── int_const (0)
+    │       └── ';'
+    └── Stmt
+        └── ForStmt
+            ├── 'for'
+            ├── '('
+            ├── ForInit
+            │   └── Assign
+            │       ├── id (i)
+            │       ├── '='
+            │       └── Expr
+            │           └── Term
+            │               └── Factor
+            │                   └── int_const (1)
+            ├── ';'
+            ├── Cond
+            │   ├── Expr
+            │   │   └── Term
+            │   │       └── Factor
+            │   │           └── id (i)
+            │   ├── RelOp
+            │   │   └── '<='
+            │   └── Expr
+            │       └── Term
+            │           └── Factor
+            │               └── int_const (3)
+            ├── ';'
+            ├── Assign
+            │   ├── id (i)
+            │   ├── '='
+            │   └── Expr
+            │       ├── Expr
+            │       │   └── Term
+            │       │       └── Factor
+            │       │           └── id (i)
+            │       ├── '+'
+            │       └── Term
+            │           └── Factor
+            │               └── int_const (1)
+            ├── ')'
+            ├── '{'
+            ├── StmtList
+            │   ├── StmtList
+            │   │   └── ε
+            │   └── Stmt
+            │       └── ForStmt
+            │           ├── 'for'
+            │           ├── '('
+            │           ├── ForInit
+            │           │   └── Decl
+            │           │       ├── Type
+            │           │       │   └── 'int'
+            │           │       └── DeclList
+            │           │           └── Declarator
+            │           │               ├── id (j)
+            │           │               ├── '='
+            │           │               └── Expr
+            │           │                   └── Term
+            │           │                       └── Factor
+            │           │                           └── int_const (5)
+            │           ├── ';'
+            │           ├── Cond
+            │           │   ├── Expr
+            │           │   │   └── Term
+            │           │   │       └── Factor
+            │           │   │           └── id (j)
+            │           │   ├── RelOp
+            │           │   │   └── '>'
+            │           │   └── Expr
+            │           │       └── Term
+            │           │           └── Factor
+            │           │               └── id (i)
+            │           ├── ';'
+            │           ├── Assign
+            │           │   ├── id (j)
+            │           │   └── '--'
+            │           ├── ')'
+            │           ├── '{'
+            │           ├── StmtList
+            │           │   ├── StmtList
+            │           │   │   └── ε
+            │           │   └── Stmt
+            │           │       ├── Assign
+            │           │       │   ├── id (total)
+            │           │       │   ├── '='
+            │           │       │   └── Expr
+            │           │       │       ├── Expr
+            │           │       │       │   └── Term
+            │           │       │       │       └── Factor
+            │           │       │       │           └── id (total)
+            │           │       │       ├── '+'
+            │           │       │       └── Term
+            │           │       │           ├── Term
+            │           │       │           │   └── Factor
+            │           │       │           │       └── id (i)
+            │           │       │           ├── '*'
+            │           │       │           └── Factor
+            │           │       │               └── id (j)
+            │           │       └── ';'
+            │           └── '}'
+            └── '}'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - Right-Most Derivation (RMD) (grammar G)
+==========================================================================================
+RIGHT-MOST DERIVATION (RMD)
+===========================
+Grammar: G (original).  Start symbol: Program.  Total steps: 73
+
+ STEP  PRODUCTION APPLIED                                    SENTENTIAL FORM
+----------------------------------------------------------------------------------------------------
+    0  (start)                                               Program
+    1  Program -> StmtList                                   =>rm StmtList
+    2  StmtList -> StmtList Stmt                             =>rm StmtList Stmt
+    3  Stmt -> ForStmt                                       =>rm StmtList ForStmt
+    4  ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }  =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList }
+    5  StmtList -> StmtList Stmt                             =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList Stmt }
+    6  Stmt -> ForStmt                                       =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList ForStmt }
+    7  ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }  =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList } }
+    8  StmtList -> StmtList Stmt                             =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList Stmt } }
+    9  Stmt -> Assign ;                                      =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList Assign ; } }
+   10  Assign -> id = Expr                                   =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = Expr ; } }
+   11  Expr -> Expr + Term                                   =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = Expr + Term ; } }
+   12  Term -> Term * Factor                                 =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = Expr + Term * Factor ; } }
+   13  Factor -> id                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = Expr + Term * j ; } }
+   14  Term -> Factor                                        =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = Expr + Factor * j ; } }
+   15  Factor -> id                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = Expr + i * j ; } }
+   16  Expr -> Term                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = Term + i * j ; } }
+   17  Term -> Factor                                        =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = Factor + i * j ; } }
+   18  Factor -> id                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { StmtList total = total + i * j ; } }
+   19  StmtList -> ε                                         =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; Assign ) { total = total + i * j ; } }
+   20  Assign -> id --                                       =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Cond ; j -- ) { total = total + i * j ; } }
+   21  Cond -> Expr RelOp Expr                               =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Expr RelOp Expr ; j -- ) { total = total + i * j ; } }
+   22  Expr -> Term                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Expr RelOp Term ; j -- ) { total = total + i * j ; } }
+   23  Term -> Factor                                        =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Expr RelOp Factor ; j -- ) { total = total + i * j ; } }
+   24  Factor -> id                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Expr RelOp i ; j -- ) { total = total + i * j ; } }
+   25  RelOp -> >                                            =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Expr > i ; j -- ) { total = total + i * j ; } }
+   26  Expr -> Term                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Term > i ; j -- ) { total = total + i * j ; } }
+   27  Term -> Factor                                        =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; Factor > i ; j -- ) { total = total + i * j ; } }
+   28  Factor -> id                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( ForInit ; j > i ; j -- ) { total = total + i * j ; } }
+   29  ForInit -> Decl                                       =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( Decl ; j > i ; j -- ) { total = total + i * j ; } }
+   30  Decl -> Type DeclList                                 =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( Type DeclList ; j > i ; j -- ) { total = total + i * j ; } }
+   31  DeclList -> Declarator                                =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( Type Declarator ; j > i ; j -- ) { total = total + i * j ; } }
+   32  Declarator -> id = Expr                               =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( Type j = Expr ; j > i ; j -- ) { total = total + i * j ; } }
+   33  Expr -> Term                                          =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( Type j = Term ; j > i ; j -- ) { total = total + i * j ; } }
+   34  Term -> Factor                                        =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( Type j = Factor ; j > i ; j -- ) { total = total + i * j ; } }
+   35  Factor -> int_const                                   =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( Type j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   36  Type -> int                                           =>rm StmtList for ( ForInit ; Cond ; Assign ) { StmtList for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   37  StmtList -> ε                                         =>rm StmtList for ( ForInit ; Cond ; Assign ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   38  Assign -> id = Expr                                   =>rm StmtList for ( ForInit ; Cond ; i = Expr ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   39  Expr -> Expr + Term                                   =>rm StmtList for ( ForInit ; Cond ; i = Expr + Term ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   40  Term -> Factor                                        =>rm StmtList for ( ForInit ; Cond ; i = Expr + Factor ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   41  Factor -> int_const                                   =>rm StmtList for ( ForInit ; Cond ; i = Expr + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   42  Expr -> Term                                          =>rm StmtList for ( ForInit ; Cond ; i = Term + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   43  Term -> Factor                                        =>rm StmtList for ( ForInit ; Cond ; i = Factor + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   44  Factor -> id                                          =>rm StmtList for ( ForInit ; Cond ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   45  Cond -> Expr RelOp Expr                               =>rm StmtList for ( ForInit ; Expr RelOp Expr ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   46  Expr -> Term                                          =>rm StmtList for ( ForInit ; Expr RelOp Term ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   47  Term -> Factor                                        =>rm StmtList for ( ForInit ; Expr RelOp Factor ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   48  Factor -> int_const                                   =>rm StmtList for ( ForInit ; Expr RelOp 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   49  RelOp -> <=                                           =>rm StmtList for ( ForInit ; Expr <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   50  Expr -> Term                                          =>rm StmtList for ( ForInit ; Term <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   51  Term -> Factor                                        =>rm StmtList for ( ForInit ; Factor <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   52  Factor -> id                                          =>rm StmtList for ( ForInit ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   53  ForInit -> Assign                                     =>rm StmtList for ( Assign ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   54  Assign -> id = Expr                                   =>rm StmtList for ( i = Expr ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   55  Expr -> Term                                          =>rm StmtList for ( i = Term ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   56  Term -> Factor                                        =>rm StmtList for ( i = Factor ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   57  Factor -> int_const                                   =>rm StmtList for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   58  StmtList -> StmtList Stmt                             =>rm StmtList Stmt for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   59  Stmt -> Decl ;                                        =>rm StmtList Decl ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   60  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   61  DeclList -> Declarator                                =>rm StmtList Type Declarator ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   62  Declarator -> id = Expr                               =>rm StmtList Type total = Expr ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   63  Expr -> Term                                          =>rm StmtList Type total = Term ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   64  Term -> Factor                                        =>rm StmtList Type total = Factor ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   65  Factor -> int_const                                   =>rm StmtList Type total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   66  Type -> int                                           =>rm StmtList int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   67  StmtList -> StmtList Stmt                             =>rm StmtList Stmt int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   68  Stmt -> Decl ;                                        =>rm StmtList Decl ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   69  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   70  DeclList -> Declarator                                =>rm StmtList Type Declarator ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   71  Declarator -> id                                      =>rm StmtList Type i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   72  Type -> int                                           =>rm StmtList int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+   73  StmtList -> ε                                         =>rm int i ; int total = 0 ; for ( i = 1 ; i <= 3 ; i = i + 1 ) { for ( int j = 5 ; j > i ; j -- ) { total = total + i * j ; } }
+
+Reverse of the RMD = reductions a bottom-up parser performs (handle pruning):
+    1. reduce by  StmtList -> ε
+    2. reduce by  Type -> int
+    3. reduce by  Declarator -> id
+    4. reduce by  DeclList -> Declarator
+    5. reduce by  Decl -> Type DeclList
+    6. reduce by  Stmt -> Decl ;
+    7. reduce by  StmtList -> StmtList Stmt
+    8. reduce by  Type -> int
+    9. reduce by  Factor -> int_const
+   10. reduce by  Term -> Factor
+   11. reduce by  Expr -> Term
+   12. reduce by  Declarator -> id = Expr
+   13. reduce by  DeclList -> Declarator
+   14. reduce by  Decl -> Type DeclList
+   15. reduce by  Stmt -> Decl ;
+   16. reduce by  StmtList -> StmtList Stmt
+   17. reduce by  Factor -> int_const
+   18. reduce by  Term -> Factor
+   19. reduce by  Expr -> Term
+   20. reduce by  Assign -> id = Expr
+   21. reduce by  ForInit -> Assign
+   22. reduce by  Factor -> id
+   23. reduce by  Term -> Factor
+   24. reduce by  Expr -> Term
+   25. reduce by  RelOp -> <=
+   26. reduce by  Factor -> int_const
+   27. reduce by  Term -> Factor
+   28. reduce by  Expr -> Term
+   29. reduce by  Cond -> Expr RelOp Expr
+   30. reduce by  Factor -> id
+   31. reduce by  Term -> Factor
+   32. reduce by  Expr -> Term
+   33. reduce by  Factor -> int_const
+   34. reduce by  Term -> Factor
+   35. reduce by  Expr -> Expr + Term
+   36. reduce by  Assign -> id = Expr
+   37. reduce by  StmtList -> ε
+   38. reduce by  Type -> int
+   39. reduce by  Factor -> int_const
+   40. reduce by  Term -> Factor
+   41. reduce by  Expr -> Term
+   42. reduce by  Declarator -> id = Expr
+   43. reduce by  DeclList -> Declarator
+   44. reduce by  Decl -> Type DeclList
+   45. reduce by  ForInit -> Decl
+   46. reduce by  Factor -> id
+   47. reduce by  Term -> Factor
+   48. reduce by  Expr -> Term
+   49. reduce by  RelOp -> >
+   50. reduce by  Factor -> id
+   51. reduce by  Term -> Factor
+   52. reduce by  Expr -> Term
+   53. reduce by  Cond -> Expr RelOp Expr
+   54. reduce by  Assign -> id --
+   55. reduce by  StmtList -> ε
+   56. reduce by  Factor -> id
+   57. reduce by  Term -> Factor
+   58. reduce by  Expr -> Term
+   59. reduce by  Factor -> id
+   60. reduce by  Term -> Factor
+   61. reduce by  Factor -> id
+   62. reduce by  Term -> Term * Factor
+   63. reduce by  Expr -> Expr + Term
+   64. reduce by  Assign -> id = Expr
+   65. reduce by  Stmt -> Assign ;
+   66. reduce by  StmtList -> StmtList Stmt
+   67. reduce by  ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+   68. reduce by  Stmt -> ForStmt
+   69. reduce by  StmtList -> StmtList Stmt
+   70. reduce by  ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+   71. reduce by  Stmt -> ForStmt
+   72. reduce by  StmtList -> StmtList Stmt
+   73. reduce by  Program -> StmtList
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           └── id (i)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'int'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           ├── id (total)
+    │       │           ├── '='
+    │       │           └── Expr
+    │       │               └── Term
+    │       │                   └── Factor
+    │       │                       └── int_const (0)
+    │       └── ';'
+    └── Stmt
+        └── ForStmt
+            ├── 'for'
+            ├── '('
+            ├── ForInit
+            │   └── Assign
+            │       ├── id (i)
+            │       ├── '='
+            │       └── Expr
+            │           └── Term
+            │               └── Factor
+            │                   └── int_const (1)
+            ├── ';'
+            ├── Cond
+            │   ├── Expr
+            │   │   └── Term
+            │   │       └── Factor
+            │   │           └── id (i)
+            │   ├── RelOp
+            │   │   └── '<='
+            │   └── Expr
+            │       └── Term
+            │           └── Factor
+            │               └── int_const (3)
+            ├── ';'
+            ├── Assign
+            │   ├── id (i)
+            │   ├── '='
+            │   └── Expr
+            │       ├── Expr
+            │       │   └── Term
+            │       │       └── Factor
+            │       │           └── id (i)
+            │       ├── '+'
+            │       └── Term
+            │           └── Factor
+            │               └── int_const (1)
+            ├── ')'
+            ├── '{'
+            ├── StmtList
+            │   ├── StmtList
+            │   │   └── ε
+            │   └── Stmt
+            │       └── ForStmt
+            │           ├── 'for'
+            │           ├── '('
+            │           ├── ForInit
+            │           │   └── Decl
+            │           │       ├── Type
+            │           │       │   └── 'int'
+            │           │       └── DeclList
+            │           │           └── Declarator
+            │           │               ├── id (j)
+            │           │               ├── '='
+            │           │               └── Expr
+            │           │                   └── Term
+            │           │                       └── Factor
+            │           │                           └── int_const (5)
+            │           ├── ';'
+            │           ├── Cond
+            │           │   ├── Expr
+            │           │   │   └── Term
+            │           │   │       └── Factor
+            │           │   │           └── id (j)
+            │           │   ├── RelOp
+            │           │   │   └── '>'
+            │           │   └── Expr
+            │           │       └── Term
+            │           │           └── Factor
+            │           │               └── id (i)
+            │           ├── ';'
+            │           ├── Assign
+            │           │   ├── id (j)
+            │           │   └── '--'
+            │           ├── ')'
+            │           ├── '{'
+            │           ├── StmtList
+            │           │   ├── StmtList
+            │           │   │   └── ε
+            │           │   └── Stmt
+            │           │       ├── Assign
+            │           │       │   ├── id (total)
+            │           │       │   ├── '='
+            │           │       │   └── Expr
+            │           │       │       ├── Expr
+            │           │       │       │   └── Term
+            │           │       │       │       └── Factor
+            │           │       │       │           └── id (total)
+            │           │       │       ├── '+'
+            │           │       │       └── Term
+            │           │       │           ├── Term
+            │           │       │           │   └── Factor
+            │           │       │           │       └── id (i)
+            │           │       │           ├── '*'
+            │           │       │           └── Factor
+            │           │       │               └── id (j)
+            │           │       └── ';'
+            │           └── '}'
+            └── '}'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - LL(1) predictive parser (grammar G_LL)
+==========================================================================================
+LL(1) PREDICTIVE PARSE TRACE (grammar G_LL)
+
+STEP  STACK (top at right)                              INPUT                             ACTION
+------------------------------------------------------------------------------------------------------------------------
+   1  $ Program                                         int i ; int total = ...           output Program -> StmtList
+   2  $ StmtList                                        int i ; int total = ...           output StmtList -> Stmt StmtList
+   3  $ StmtList Stmt                                   int i ; int total = ...           output Stmt -> Decl ;
+   4  $ StmtList ; Decl                                 int i ; int total = ...           output Decl -> Type DeclList
+   5  $ StmtList ; DeclList Type                        int i ; int total = ...           output Type -> int
+   6  $ StmtList ; DeclList int                         int i ; int total = ...           match 'int'
+   7  $ StmtList ; DeclList                             i ; int total = 0 ...             output DeclList -> Declarator DeclListTail
+   8  $ StmtList ; DeclListTail Declarator              i ; int total = 0 ...             output Declarator -> id DeclInit
+   9  $ StmtList ; DeclListTail DeclInit id             i ; int total = 0 ...             match 'i'
+  10  $ StmtList ; DeclListTail DeclInit                ; int total = 0 ; ...             output DeclInit -> ε
+  11  $ StmtList ; DeclListTail                         ; int total = 0 ; ...             output DeclListTail -> ε
+  12  $ StmtList ;                                      ; int total = 0 ; ...             match ';'
+  13  $ StmtList                                        int total = 0 ; for ...           output StmtList -> Stmt StmtList
+  14  $ StmtList Stmt                                   int total = 0 ; for ...           output Stmt -> Decl ;
+  15  $ StmtList ; Decl                                 int total = 0 ; for ...           output Decl -> Type DeclList
+  16  $ StmtList ; DeclList Type                        int total = 0 ; for ...           output Type -> int
+  17  $ StmtList ; DeclList int                         int total = 0 ; for ...           match 'int'
+  18  $ StmtList ; DeclList                             total = 0 ; for ( ...             output DeclList -> Declarator DeclListTail
+  19  $ StmtList ; DeclListTail Declarator              total = 0 ; for ( ...             output Declarator -> id DeclInit
+  20  $ StmtList ; DeclListTail DeclInit id             total = 0 ; for ( ...             match 'total'
+  21  $ StmtList ; DeclListTail DeclInit                = 0 ; for ( i ...                 output DeclInit -> = Expr
+  22  $ StmtList ; DeclListTail Expr =                  = 0 ; for ( i ...                 match '='
+  23  $ StmtList ; DeclListTail Expr                    0 ; for ( i = ...                 output Expr -> Term ExprTail
+  24  $ StmtList ; DeclListTail ExprTail Term           0 ; for ( i = ...                 output Term -> Factor TermTail
+  25  ...tList ; DeclListTail ExprTail TermTail Factor  0 ; for ( i = ...                 output Factor -> int_const
+  26  ...st ; DeclListTail ExprTail TermTail int_const  0 ; for ( i = ...                 match '0'
+  27  $ StmtList ; DeclListTail ExprTail TermTail       ; for ( i = 1 ...                 output TermTail -> ε
+  28  $ StmtList ; DeclListTail ExprTail                ; for ( i = 1 ...                 output ExprTail -> ε
+  29  $ StmtList ; DeclListTail                         ; for ( i = 1 ...                 output DeclListTail -> ε
+  30  $ StmtList ;                                      ; for ( i = 1 ...                 match ';'
+  31  $ StmtList                                        for ( i = 1 ; ...                 output StmtList -> Stmt StmtList
+  32  $ StmtList Stmt                                   for ( i = 1 ; ...                 output Stmt -> ForStmt
+  33  $ StmtList ForStmt                                for ( i = 1 ; ...                 output ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+  34  ... } StmtList { ) Assign ; Cond ; ForInit ( for  for ( i = 1 ; ...                 match 'for'
+  35  ...List } StmtList { ) Assign ; Cond ; ForInit (  ( i = 1 ; i ...                   match '('
+  36  ...mtList } StmtList { ) Assign ; Cond ; ForInit  i = 1 ; i <= ...                  output ForInit -> Assign
+  37  $ StmtList } StmtList { ) Assign ; Cond ; Assign  i = 1 ; i <= ...                  output Assign -> id AssignTail
+  38  ... } StmtList { ) Assign ; Cond ; AssignTail id  i = 1 ; i <= ...                  match 'i'
+  39  ...ist } StmtList { ) Assign ; Cond ; AssignTail  = 1 ; i <= 3 ...                  output AssignTail -> = Expr
+  40  $ StmtList } StmtList { ) Assign ; Cond ; Expr =  = 1 ; i <= 3 ...                  match '='
+  41  $ StmtList } StmtList { ) Assign ; Cond ; Expr    1 ; i <= 3 ; ...                  output Expr -> Term ExprTail
+  42  ... } StmtList { ) Assign ; Cond ; ExprTail Term  1 ; i <= 3 ; ...                  output Term -> Factor TermTail
+  43  ... { ) Assign ; Cond ; ExprTail TermTail Factor  1 ; i <= 3 ; ...                  output Factor -> int_const
+  44  ...) Assign ; Cond ; ExprTail TermTail int_const  1 ; i <= 3 ; ...                  match '1'
+  45  ...tmtList { ) Assign ; Cond ; ExprTail TermTail  ; i <= 3 ; i ...                  output TermTail -> ε
+  46  ...tList } StmtList { ) Assign ; Cond ; ExprTail  ; i <= 3 ; i ...                  output ExprTail -> ε
+  47  $ StmtList } StmtList { ) Assign ; Cond ;         ; i <= 3 ; i ...                  match ';'
+  48  $ StmtList } StmtList { ) Assign ; Cond           i <= 3 ; i = ...                  output Cond -> Expr RelOp Expr
+  49  ...tList } StmtList { ) Assign ; Expr RelOp Expr  i <= 3 ; i = ...                  output Expr -> Term ExprTail
+  50  ...tmtList { ) Assign ; Expr RelOp ExprTail Term  i <= 3 ; i = ...                  output Term -> Factor TermTail
+  51  ... Assign ; Expr RelOp ExprTail TermTail Factor  i <= 3 ; i = ...                  output Factor -> id
+  52  ... { ) Assign ; Expr RelOp ExprTail TermTail id  i <= 3 ; i = ...                  match 'i'
+  53  ...ist { ) Assign ; Expr RelOp ExprTail TermTail  <= 3 ; i = i ...                  output TermTail -> ε
+  54  ...t } StmtList { ) Assign ; Expr RelOp ExprTail  <= 3 ; i = i ...                  output ExprTail -> ε
+  55  $ StmtList } StmtList { ) Assign ; Expr RelOp     <= 3 ; i = i ...                  output RelOp -> <=
+  56  $ StmtList } StmtList { ) Assign ; Expr <=        <= 3 ; i = i ...                  match '<='
+  57  $ StmtList } StmtList { ) Assign ; Expr           3 ; i = i + ...                   output Expr -> Term ExprTail
+  58  $ StmtList } StmtList { ) Assign ; ExprTail Term  3 ; i = i + ...                   output Term -> Factor TermTail
+  59  ...tmtList { ) Assign ; ExprTail TermTail Factor  3 ; i = i + ...                   output Factor -> int_const
+  60  ...List { ) Assign ; ExprTail TermTail int_const  3 ; i = i + ...                   match '3'
+  61  ...ist } StmtList { ) Assign ; ExprTail TermTail  ; i = i + 1 ...                   output TermTail -> ε
+  62  $ StmtList } StmtList { ) Assign ; ExprTail       ; i = i + 1 ...                   output ExprTail -> ε
+  63  $ StmtList } StmtList { ) Assign ;                ; i = i + 1 ...                   match ';'
+  64  $ StmtList } StmtList { ) Assign                  i = i + 1 ) ...                   output Assign -> id AssignTail
+  65  $ StmtList } StmtList { ) AssignTail id           i = i + 1 ) ...                   match 'i'
+  66  $ StmtList } StmtList { ) AssignTail              = i + 1 ) { ...                   output AssignTail -> = Expr
+  67  $ StmtList } StmtList { ) Expr =                  = i + 1 ) { ...                   match '='
+  68  $ StmtList } StmtList { ) Expr                    i + 1 ) { for ...                 output Expr -> Term ExprTail
+  69  $ StmtList } StmtList { ) ExprTail Term           i + 1 ) { for ...                 output Term -> Factor TermTail
+  70  ...tList } StmtList { ) ExprTail TermTail Factor  i + 1 ) { for ...                 output Factor -> id
+  71  $ StmtList } StmtList { ) ExprTail TermTail id    i + 1 ) { for ...                 match 'i'
+  72  $ StmtList } StmtList { ) ExprTail TermTail       + 1 ) { for ( ...                 output TermTail -> ε
+  73  $ StmtList } StmtList { ) ExprTail                + 1 ) { for ( ...                 output ExprTail -> + Term ExprTail
+  74  $ StmtList } StmtList { ) ExprTail Term +         + 1 ) { for ( ...                 match '+'
+  75  $ StmtList } StmtList { ) ExprTail Term           1 ) { for ( int ...               output Term -> Factor TermTail
+  76  ...tList } StmtList { ) ExprTail TermTail Factor  1 ) { for ( int ...               output Factor -> int_const
+  77  ...st } StmtList { ) ExprTail TermTail int_const  1 ) { for ( int ...               match '1'
+  78  $ StmtList } StmtList { ) ExprTail TermTail       ) { for ( int j ...               output TermTail -> ε
+  79  $ StmtList } StmtList { ) ExprTail                ) { for ( int j ...               output ExprTail -> ε
+  80  $ StmtList } StmtList { )                         ) { for ( int j ...               match ')'
+  81  $ StmtList } StmtList {                           { for ( int j = ...               match '{'
+  82  $ StmtList } StmtList                             for ( int j = 5 ...               output StmtList -> Stmt StmtList
+  83  $ StmtList } StmtList Stmt                        for ( int j = 5 ...               output Stmt -> ForStmt
+  84  $ StmtList } StmtList ForStmt                     for ( int j = 5 ...               output ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+  85  ... } StmtList { ) Assign ; Cond ; ForInit ( for  for ( int j = 5 ...               match 'for'
+  86  ...List } StmtList { ) Assign ; Cond ; ForInit (  ( int j = 5 ; ...                 match '('
+  87  ...mtList } StmtList { ) Assign ; Cond ; ForInit  int j = 5 ; j ...                 output ForInit -> Decl
+  88  ... StmtList } StmtList { ) Assign ; Cond ; Decl  int j = 5 ; j ...                 output Decl -> Type DeclList
+  89  ... } StmtList { ) Assign ; Cond ; DeclList Type  int j = 5 ; j ...                 output Type -> int
+  90  ...t } StmtList { ) Assign ; Cond ; DeclList int  int j = 5 ; j ...                 match 'int'
+  91  ...tList } StmtList { ) Assign ; Cond ; DeclList  j = 5 ; j > ...                   output DeclList -> Declarator DeclListTail
+  92  ...t { ) Assign ; Cond ; DeclListTail Declarator  j = 5 ; j > ...                   output Declarator -> id DeclInit
+  93  ... { ) Assign ; Cond ; DeclListTail DeclInit id  j = 5 ; j > ...                   match 'j'
+  94  ...ist { ) Assign ; Cond ; DeclListTail DeclInit  = 5 ; j > i ...                   output DeclInit -> = Expr
+  95  ...tList { ) Assign ; Cond ; DeclListTail Expr =  = 5 ; j > i ...                   match '='
+  96  ...tmtList { ) Assign ; Cond ; DeclListTail Expr  5 ; j > i ; ...                   output Expr -> Term ExprTail
+  97  ... ) Assign ; Cond ; DeclListTail ExprTail Term  5 ; j > i ; ...                   output Term -> Factor TermTail
+  98  ... Cond ; DeclListTail ExprTail TermTail Factor  5 ; j > i ; ...                   output Factor -> int_const
+  99  ...nd ; DeclListTail ExprTail TermTail int_const  5 ; j > i ; ...                   match '5'
+ 100  ...ssign ; Cond ; DeclListTail ExprTail TermTail  ; j > i ; j ...                   output TermTail -> ε
+ 101  ...ist { ) Assign ; Cond ; DeclListTail ExprTail  ; j > i ; j ...                   output ExprTail -> ε
+ 102  ...t } StmtList { ) Assign ; Cond ; DeclListTail  ; j > i ; j ...                   output DeclListTail -> ε
+ 103  ...ist } StmtList } StmtList { ) Assign ; Cond ;  ; j > i ; j ...                   match ';'
+ 104  ...tList } StmtList } StmtList { ) Assign ; Cond  j > i ; j -- ...                  output Cond -> Expr RelOp Expr
+ 105  ...tList } StmtList { ) Assign ; Expr RelOp Expr  j > i ; j -- ...                  output Expr -> Term ExprTail
+ 106  ...tmtList { ) Assign ; Expr RelOp ExprTail Term  j > i ; j -- ...                  output Term -> Factor TermTail
+ 107  ... Assign ; Expr RelOp ExprTail TermTail Factor  j > i ; j -- ...                  output Factor -> id
+ 108  ... { ) Assign ; Expr RelOp ExprTail TermTail id  j > i ; j -- ...                  match 'j'
+ 109  ...ist { ) Assign ; Expr RelOp ExprTail TermTail  > i ; j -- ) ...                  output TermTail -> ε
+ 110  ...t } StmtList { ) Assign ; Expr RelOp ExprTail  > i ; j -- ) ...                  output ExprTail -> ε
+ 111  ...} StmtList } StmtList { ) Assign ; Expr RelOp  > i ; j -- ) ...                  output RelOp -> >
+ 112  ...ist } StmtList } StmtList { ) Assign ; Expr >  > i ; j -- ) ...                  match '>'
+ 113  ...tList } StmtList } StmtList { ) Assign ; Expr  i ; j -- ) { ...                  output Expr -> Term ExprTail
+ 114  ...tmtList } StmtList { ) Assign ; ExprTail Term  i ; j -- ) { ...                  output Term -> Factor TermTail
+ 115  ...tmtList { ) Assign ; ExprTail TermTail Factor  i ; j -- ) { ...                  output Factor -> id
+ 116  ... } StmtList { ) Assign ; ExprTail TermTail id  i ; j -- ) { ...                  match 'i'
+ 117  ...ist } StmtList { ) Assign ; ExprTail TermTail  ; j -- ) { total ...              output TermTail -> ε
+ 118  ...t } StmtList } StmtList { ) Assign ; ExprTail  ; j -- ) { total ...              output ExprTail -> ε
+ 119  $ StmtList } StmtList } StmtList { ) Assign ;     ; j -- ) { total ...              match ';'
+ 120  $ StmtList } StmtList } StmtList { ) Assign       j -- ) { total = ...              output Assign -> id AssignTail
+ 121  ...tList } StmtList } StmtList { ) AssignTail id  j -- ) { total = ...              match 'j'
+ 122  $ StmtList } StmtList } StmtList { ) AssignTail   -- ) { total = total ...          output AssignTail -> --
+ 123  $ StmtList } StmtList } StmtList { ) --           -- ) { total = total ...          match '--'
+ 124  $ StmtList } StmtList } StmtList { )              ) { total = total + ...           match ')'
+ 125  $ StmtList } StmtList } StmtList {                { total = total + i ...           match '{'
+ 126  $ StmtList } StmtList } StmtList                  total = total + i * ...           output StmtList -> Stmt StmtList
+ 127  $ StmtList } StmtList } StmtList Stmt             total = total + i * ...           output Stmt -> Assign ;
+ 128  $ StmtList } StmtList } StmtList ; Assign         total = total + i * ...           output Assign -> id AssignTail
+ 129  $ StmtList } StmtList } StmtList ; AssignTail id  total = total + i * ...           match 'total'
+ 130  $ StmtList } StmtList } StmtList ; AssignTail     = total + i * j ...               output AssignTail -> = Expr
+ 131  $ StmtList } StmtList } StmtList ; Expr =         = total + i * j ...               match '='
+ 132  $ StmtList } StmtList } StmtList ; Expr           total + i * j ; ...               output Expr -> Term ExprTail
+ 133  $ StmtList } StmtList } StmtList ; ExprTail Term  total + i * j ; ...               output Term -> Factor TermTail
+ 134  ...tmtList } StmtList ; ExprTail TermTail Factor  total + i * j ; ...               output Factor -> id
+ 135  ... } StmtList } StmtList ; ExprTail TermTail id  total + i * j ; ...               match 'total'
+ 136  ...ist } StmtList } StmtList ; ExprTail TermTail  + i * j ; } ...                   output TermTail -> ε
+ 137  $ StmtList } StmtList } StmtList ; ExprTail       + i * j ; } ...                   output ExprTail -> + Term ExprTail
+ 138  ...tList } StmtList } StmtList ; ExprTail Term +  + i * j ; } ...                   match '+'
+ 139  $ StmtList } StmtList } StmtList ; ExprTail Term  i * j ; } } ...                   output Term -> Factor TermTail
+ 140  ...tmtList } StmtList ; ExprTail TermTail Factor  i * j ; } } ...                   output Factor -> id
+ 141  ... } StmtList } StmtList ; ExprTail TermTail id  i * j ; } } ...                   match 'i'
+ 142  ...ist } StmtList } StmtList ; ExprTail TermTail  * j ; } } $                       output TermTail -> * Factor TermTail
+ 143  ...tList } StmtList ; ExprTail TermTail Factor *  * j ; } } $                       match '*'
+ 144  ...tmtList } StmtList ; ExprTail TermTail Factor  j ; } } $                         output Factor -> id
+ 145  ... } StmtList } StmtList ; ExprTail TermTail id  j ; } } $                         match 'j'
+ 146  ...ist } StmtList } StmtList ; ExprTail TermTail  ; } } $                           output TermTail -> ε
+ 147  $ StmtList } StmtList } StmtList ; ExprTail       ; } } $                           output ExprTail -> ε
+ 148  $ StmtList } StmtList } StmtList ;                ; } } $                           match ';'
+ 149  $ StmtList } StmtList } StmtList                  } } $                             output StmtList -> ε
+ 150  $ StmtList } StmtList }                           } } $                             match '}'
+ 151  $ StmtList } StmtList                             } $                               output StmtList -> ε
+ 152  $ StmtList }                                      } $                               match '}'
+ 153  $ StmtList                                        $                                 output StmtList -> ε
+ 154  $                                                 $                                 ACCEPT
+
+Parse tree:
+Program
+└── StmtList
+    ├── Stmt
+    │   ├── Decl
+    │   │   ├── Type
+    │   │   │   └── 'int'
+    │   │   └── DeclList
+    │   │       ├── Declarator
+    │   │       │   ├── id (i)
+    │   │       │   └── DeclInit
+    │   │       │       └── ε
+    │   │       └── DeclListTail
+    │   │           └── ε
+    │   └── ';'
+    └── StmtList
+        ├── Stmt
+        │   ├── Decl
+        │   │   ├── Type
+        │   │   │   └── 'int'
+        │   │   └── DeclList
+        │   │       ├── Declarator
+        │   │       │   ├── id (total)
+        │   │       │   └── DeclInit
+        │   │       │       ├── '='
+        │   │       │       └── Expr
+        │   │       │           ├── Term
+        │   │       │           │   ├── Factor
+        │   │       │           │   │   └── int_const (0)
+        │   │       │           │   └── TermTail
+        │   │       │           │       └── ε
+        │   │       │           └── ExprTail
+        │   │       │               └── ε
+        │   │       └── DeclListTail
+        │   │           └── ε
+        │   └── ';'
+        └── StmtList
+            ├── Stmt
+            │   └── ForStmt
+            │       ├── 'for'
+            │       ├── '('
+            │       ├── ForInit
+            │       │   └── Assign
+            │       │       ├── id (i)
+            │       │       └── AssignTail
+            │       │           ├── '='
+            │       │           └── Expr
+            │       │               ├── Term
+            │       │               │   ├── Factor
+            │       │               │   │   └── int_const (1)
+            │       │               │   └── TermTail
+            │       │               │       └── ε
+            │       │               └── ExprTail
+            │       │                   └── ε
+            │       ├── ';'
+            │       ├── Cond
+            │       │   ├── Expr
+            │       │   │   ├── Term
+            │       │   │   │   ├── Factor
+            │       │   │   │   │   └── id (i)
+            │       │   │   │   └── TermTail
+            │       │   │   │       └── ε
+            │       │   │   └── ExprTail
+            │       │   │       └── ε
+            │       │   ├── RelOp
+            │       │   │   └── '<='
+            │       │   └── Expr
+            │       │       ├── Term
+            │       │       │   ├── Factor
+            │       │       │   │   └── int_const (3)
+            │       │       │   └── TermTail
+            │       │       │       └── ε
+            │       │       └── ExprTail
+            │       │           └── ε
+            │       ├── ';'
+            │       ├── Assign
+            │       │   ├── id (i)
+            │       │   └── AssignTail
+            │       │       ├── '='
+            │       │       └── Expr
+            │       │           ├── Term
+            │       │           │   ├── Factor
+            │       │           │   │   └── id (i)
+            │       │           │   └── TermTail
+            │       │           │       └── ε
+            │       │           └── ExprTail
+            │       │               ├── '+'
+            │       │               ├── Term
+            │       │               │   ├── Factor
+            │       │               │   │   └── int_const (1)
+            │       │               │   └── TermTail
+            │       │               │       └── ε
+            │       │               └── ExprTail
+            │       │                   └── ε
+            │       ├── ')'
+            │       ├── '{'
+            │       ├── StmtList
+            │       │   ├── Stmt
+            │       │   │   └── ForStmt
+            │       │   │       ├── 'for'
+            │       │   │       ├── '('
+            │       │   │       ├── ForInit
+            │       │   │       │   └── Decl
+            │       │   │       │       ├── Type
+            │       │   │       │       │   └── 'int'
+            │       │   │       │       └── DeclList
+            │       │   │       │           ├── Declarator
+            │       │   │       │           │   ├── id (j)
+            │       │   │       │           │   └── DeclInit
+            │       │   │       │           │       ├── '='
+            │       │   │       │           │       └── Expr
+            │       │   │       │           │           ├── Term
+            │       │   │       │           │           │   ├── Factor
+            │       │   │       │           │           │   │   └── int_const (5)
+            │       │   │       │           │           │   └── TermTail
+            │       │   │       │           │           │       └── ε
+            │       │   │       │           │           └── ExprTail
+            │       │   │       │           │               └── ε
+            │       │   │       │           └── DeclListTail
+            │       │   │       │               └── ε
+            │       │   │       ├── ';'
+            │       │   │       ├── Cond
+            │       │   │       │   ├── Expr
+            │       │   │       │   │   ├── Term
+            │       │   │       │   │   │   ├── Factor
+            │       │   │       │   │   │   │   └── id (j)
+            │       │   │       │   │   │   └── TermTail
+            │       │   │       │   │   │       └── ε
+            │       │   │       │   │   └── ExprTail
+            │       │   │       │   │       └── ε
+            │       │   │       │   ├── RelOp
+            │       │   │       │   │   └── '>'
+            │       │   │       │   └── Expr
+            │       │   │       │       ├── Term
+            │       │   │       │       │   ├── Factor
+            │       │   │       │       │   │   └── id (i)
+            │       │   │       │       │   └── TermTail
+            │       │   │       │       │       └── ε
+            │       │   │       │       └── ExprTail
+            │       │   │       │           └── ε
+            │       │   │       ├── ';'
+            │       │   │       ├── Assign
+            │       │   │       │   ├── id (j)
+            │       │   │       │   └── AssignTail
+            │       │   │       │       └── '--'
+            │       │   │       ├── ')'
+            │       │   │       ├── '{'
+            │       │   │       ├── StmtList
+            │       │   │       │   ├── Stmt
+            │       │   │       │   │   ├── Assign
+            │       │   │       │   │   │   ├── id (total)
+            │       │   │       │   │   │   └── AssignTail
+            │       │   │       │   │   │       ├── '='
+            │       │   │       │   │   │       └── Expr
+            │       │   │       │   │   │           ├── Term
+            │       │   │       │   │   │           │   ├── Factor
+            │       │   │       │   │   │           │   │   └── id (total)
+            │       │   │       │   │   │           │   └── TermTail
+            │       │   │       │   │   │           │       └── ε
+            │       │   │       │   │   │           └── ExprTail
+            │       │   │       │   │   │               ├── '+'
+            │       │   │       │   │   │               ├── Term
+            │       │   │       │   │   │               │   ├── Factor
+            │       │   │       │   │   │               │   │   └── id (i)
+            │       │   │       │   │   │               │   └── TermTail
+            │       │   │       │   │   │               │       ├── '*'
+            │       │   │       │   │   │               │       ├── Factor
+            │       │   │       │   │   │               │       │   └── id (j)
+            │       │   │       │   │   │               │       └── TermTail
+            │       │   │       │   │   │               │           └── ε
+            │       │   │       │   │   │               └── ExprTail
+            │       │   │       │   │   │                   └── ε
+            │       │   │       │   │   └── ';'
+            │       │   │       │   └── StmtList
+            │       │   │       │       └── ε
+            │       │   │       └── '}'
+            │       │   └── StmtList
+            │       │       └── ε
+            │       └── '}'
+            └── StmtList
+                └── ε
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - LR parser, variant SLR(1) (grammar G)
+==========================================================================================
+LR PARSE TRACE (variant SLR(1), grammar G)
+
+STEP  STACK (symbol state ...)                            INPUT                             ACTION
+-----------------------------------------------------------------------------------------------------------------------------
+   1  0                                                   int i ; int total = ...           reduce StmtList -> ε
+   2  0 StmtList 2                                        int i ; int total = ...           shift 'int', go to 8
+   3  0 StmtList 2 int 8                                  i ; int total = 0 ...             reduce Type -> int
+   4  0 StmtList 2 Type 7                                 i ; int total = 0 ...             shift 'i', go to 16
+   5  0 StmtList 2 Type 7 id 16                           ; int total = 0 ; ...             reduce Declarator -> id
+   6  0 StmtList 2 Type 7 Declarator 15                   ; int total = 0 ; ...             reduce DeclList -> Declarator
+   7  0 StmtList 2 Type 7 DeclList 14                     ; int total = 0 ; ...             reduce Decl -> Type DeclList
+   8  0 StmtList 2 Decl 4                                 ; int total = 0 ; ...             shift ';', go to 12
+   9  0 StmtList 2 Decl 4 ; 12                            int total = 0 ; for ...           reduce Stmt -> Decl ;
+  10  0 StmtList 2 Stmt 3                                 int total = 0 ; for ...           reduce StmtList -> StmtList Stmt
+  11  0 StmtList 2                                        int total = 0 ; for ...           shift 'int', go to 8
+  12  0 StmtList 2 int 8                                  total = 0 ; for ( ...             reduce Type -> int
+  13  0 StmtList 2 Type 7                                 total = 0 ; for ( ...             shift 'total', go to 16
+  14  0 StmtList 2 Type 7 id 16                           = 0 ; for ( i ...                 shift '=', go to 22
+  15  0 StmtList 2 Type 7 id 16 = 22                      0 ; for ( i = ...                 shift '0', go to 28
+  16  0 StmtList 2 Type 7 id 16 = 22 int_const 28         ; for ( i = 1 ...                 reduce Factor -> int_const
+  17  0 StmtList 2 Type 7 id 16 = 22 Factor 25            ; for ( i = 1 ...                 reduce Term -> Factor
+  18  0 StmtList 2 Type 7 id 16 = 22 Term 24              ; for ( i = 1 ...                 reduce Expr -> Term
+  19  0 StmtList 2 Type 7 id 16 = 22 Expr 34              ; for ( i = 1 ...                 reduce Declarator -> id = Expr
+  20  0 StmtList 2 Type 7 Declarator 15                   ; for ( i = 1 ...                 reduce DeclList -> Declarator
+  21  0 StmtList 2 Type 7 DeclList 14                     ; for ( i = 1 ...                 reduce Decl -> Type DeclList
+  22  0 StmtList 2 Decl 4                                 ; for ( i = 1 ...                 shift ';', go to 12
+  23  0 StmtList 2 Decl 4 ; 12                            for ( i = 1 ; ...                 reduce Stmt -> Decl ;
+  24  0 StmtList 2 Stmt 3                                 for ( i = 1 ; ...                 reduce StmtList -> StmtList Stmt
+  25  0 StmtList 2                                        for ( i = 1 ; ...                 shift 'for', go to 11
+  26  0 StmtList 2 for 11                                 ( i = 1 ; i ...                   shift '(', go to 20
+  27  0 StmtList 2 for 11 ( 20                            i = 1 ; i <= ...                  shift 'i', go to 10
+  28  0 StmtList 2 for 11 ( 20 id 10                      = 1 ; i <= 3 ...                  shift '=', go to 17
+  29  0 StmtList 2 for 11 ( 20 id 10 = 17                 1 ; i <= 3 ; ...                  shift '1', go to 28
+  30  0 StmtList 2 for 11 ( 20 id 10 = 17 int_const 28    ; i <= 3 ; i ...                  reduce Factor -> int_const
+  31  0 StmtList 2 for 11 ( 20 id 10 = 17 Factor 25       ; i <= 3 ; i ...                  reduce Term -> Factor
+  32  0 StmtList 2 for 11 ( 20 id 10 = 17 Term 24         ; i <= 3 ; i ...                  reduce Expr -> Term
+  33  0 StmtList 2 for 11 ( 20 id 10 = 17 Expr 23         ; i <= 3 ; i ...                  reduce Assign -> id = Expr
+  34  0 StmtList 2 for 11 ( 20 Assign 32                  ; i <= 3 ; i ...                  reduce ForInit -> Assign
+  35  0 StmtList 2 for 11 ( 20 ForInit 30                 ; i <= 3 ; i ...                  shift ';', go to 41
+  36  0 StmtList 2 for 11 ( 20 ForInit 30 ; 41            i <= 3 ; i = ...                  shift 'i', go to 27
+  37  0 StmtList 2 for 11 ( 20 ForInit 30 ; 41 id 27      <= 3 ; i = i ...                  reduce Factor -> id
+  38  0 StmtList 2 for 11 ( 20 ForInit 30 ; 41 Factor 25  <= 3 ; i = i ...                  reduce Term -> Factor
+  39  0 StmtList 2 for 11 ( 20 ForInit 30 ; 41 Term 24    <= 3 ; i = i ...                  reduce Expr -> Term
+  40  0 StmtList 2 for 11 ( 20 ForInit 30 ; 41 Expr 49    <= 3 ; i = i ...                  shift '<=', go to 54
+  41  ...ist 2 for 11 ( 20 ForInit 30 ; 41 Expr 49 <= 54  3 ; i = i + ...                   reduce RelOp -> <=
+  42  ... 2 for 11 ( 20 ForInit 30 ; 41 Expr 49 RelOp 51  3 ; i = i + ...                   shift '3', go to 28
+  43  ...0 ForInit 30 ; 41 Expr 49 RelOp 51 int_const 28  ; i = i + 1 ...                   reduce Factor -> int_const
+  44  ...( 20 ForInit 30 ; 41 Expr 49 RelOp 51 Factor 25  ; i = i + 1 ...                   reduce Term -> Factor
+  45  ...1 ( 20 ForInit 30 ; 41 Expr 49 RelOp 51 Term 24  ; i = i + 1 ...                   reduce Expr -> Term
+  46  ...1 ( 20 ForInit 30 ; 41 Expr 49 RelOp 51 Expr 59  ; i = i + 1 ...                   reduce Cond -> Expr RelOp Expr
+  47  0 StmtList 2 for 11 ( 20 ForInit 30 ; 41 Cond 48    ; i = i + 1 ...                   shift ';', go to 50
+  48  ...List 2 for 11 ( 20 ForInit 30 ; 41 Cond 48 ; 50  i = i + 1 ) ...                   shift 'i', go to 10
+  49  ... for 11 ( 20 ForInit 30 ; 41 Cond 48 ; 50 id 10  = i + 1 ) { ...                   shift '=', go to 17
+  50  ...11 ( 20 ForInit 30 ; 41 Cond 48 ; 50 id 10 = 17  i + 1 ) { for ...                 shift 'i', go to 27
+  51  ...0 ForInit 30 ; 41 Cond 48 ; 50 id 10 = 17 id 27  + 1 ) { for ( ...                 reduce Factor -> id
+  52  ...rInit 30 ; 41 Cond 48 ; 50 id 10 = 17 Factor 25  + 1 ) { for ( ...                 reduce Term -> Factor
+  53  ...ForInit 30 ; 41 Cond 48 ; 50 id 10 = 17 Term 24  + 1 ) { for ( ...                 reduce Expr -> Term
+  54  ...ForInit 30 ; 41 Cond 48 ; 50 id 10 = 17 Expr 23  + 1 ) { for ( ...                 shift '+', go to 35
+  55  ...it 30 ; 41 Cond 48 ; 50 id 10 = 17 Expr 23 + 35  1 ) { for ( int ...               shift '1', go to 28
+  56  ...nd 48 ; 50 id 10 = 17 Expr 23 + 35 int_const 28  ) { for ( int j ...               reduce Factor -> int_const
+  57  ... Cond 48 ; 50 id 10 = 17 Expr 23 + 35 Factor 25  ) { for ( int j ...               reduce Term -> Factor
+  58  ...41 Cond 48 ; 50 id 10 = 17 Expr 23 + 35 Term 42  ) { for ( int j ...               reduce Expr -> Expr + Term
+  59  ...ForInit 30 ; 41 Cond 48 ; 50 id 10 = 17 Expr 23  ) { for ( int j ...               reduce Assign -> id = Expr
+  60  ... 11 ( 20 ForInit 30 ; 41 Cond 48 ; 50 Assign 58  ) { for ( int j ...               shift ')', go to 60
+  61  ... 20 ForInit 30 ; 41 Cond 48 ; 50 Assign 58 ) 60  { for ( int j = ...               shift '{', go to 61
+  62  ...orInit 30 ; 41 Cond 48 ; 50 Assign 58 ) 60 { 61  for ( int j = 5 ...               reduce StmtList -> ε
+  63  ...41 Cond 48 ; 50 Assign 58 ) 60 { 61 StmtList 62  for ( int j = 5 ...               shift 'for', go to 11
+  64  ... 48 ; 50 Assign 58 ) 60 { 61 StmtList 62 for 11  ( int j = 5 ; ...                 shift '(', go to 20
+  65  ... 50 Assign 58 ) 60 { 61 StmtList 62 for 11 ( 20  int j = 5 ; j ...                 shift 'int', go to 8
+  66  ...sign 58 ) 60 { 61 StmtList 62 for 11 ( 20 int 8  j = 5 ; j > ...                   reduce Type -> int
+  67  ...ign 58 ) 60 { 61 StmtList 62 for 11 ( 20 Type 7  j = 5 ; j > ...                   shift 'j', go to 16
+  68  ... ) 60 { 61 StmtList 62 for 11 ( 20 Type 7 id 16  = 5 ; j > i ...                   shift '=', go to 22
+  69  ... { 61 StmtList 62 for 11 ( 20 Type 7 id 16 = 22  5 ; j > i ; ...                   shift '5', go to 28
+  70  ...t 62 for 11 ( 20 Type 7 id 16 = 22 int_const 28  ; j > i ; j ...                   reduce Factor -> int_const
+  71  ...List 62 for 11 ( 20 Type 7 id 16 = 22 Factor 25  ; j > i ; j ...                   reduce Term -> Factor
+  72  ...mtList 62 for 11 ( 20 Type 7 id 16 = 22 Term 24  ; j > i ; j ...                   reduce Expr -> Term
+  73  ...mtList 62 for 11 ( 20 Type 7 id 16 = 22 Expr 34  ; j > i ; j ...                   reduce Declarator -> id = Expr
+  74  ...61 StmtList 62 for 11 ( 20 Type 7 Declarator 15  ; j > i ; j ...                   reduce DeclList -> Declarator
+  75  ...{ 61 StmtList 62 for 11 ( 20 Type 7 DeclList 14  ; j > i ; j ...                   reduce Decl -> Type DeclList
+  76  ...gn 58 ) 60 { 61 StmtList 62 for 11 ( 20 Decl 31  ; j > i ; j ...                   reduce ForInit -> Decl
+  77  ...58 ) 60 { 61 StmtList 62 for 11 ( 20 ForInit 30  ; j > i ; j ...                   shift ';', go to 41
+  78  ...60 { 61 StmtList 62 for 11 ( 20 ForInit 30 ; 41  j > i ; j -- ...                  shift 'j', go to 27
+  79  ...1 StmtList 62 for 11 ( 20 ForInit 30 ; 41 id 27  > i ; j -- ) ...                  reduce Factor -> id
+  80  ...mtList 62 for 11 ( 20 ForInit 30 ; 41 Factor 25  > i ; j -- ) ...                  reduce Term -> Factor
+  81  ...StmtList 62 for 11 ( 20 ForInit 30 ; 41 Term 24  > i ; j -- ) ...                  reduce Expr -> Term
+  82  ...StmtList 62 for 11 ( 20 ForInit 30 ; 41 Expr 49  > i ; j -- ) ...                  shift '>', go to 53
+  83  ...ist 62 for 11 ( 20 ForInit 30 ; 41 Expr 49 > 53  i ; j -- ) { ...                  reduce RelOp -> >
+  84  ...62 for 11 ( 20 ForInit 30 ; 41 Expr 49 RelOp 51  i ; j -- ) { ...                  shift 'i', go to 27
+  85  ... 11 ( 20 ForInit 30 ; 41 Expr 49 RelOp 51 id 27  ; j -- ) { total ...              reduce Factor -> id
+  86  ...( 20 ForInit 30 ; 41 Expr 49 RelOp 51 Factor 25  ; j -- ) { total ...              reduce Term -> Factor
+  87  ...1 ( 20 ForInit 30 ; 41 Expr 49 RelOp 51 Term 24  ; j -- ) { total ...              reduce Expr -> Term
+  88  ...1 ( 20 ForInit 30 ; 41 Expr 49 RelOp 51 Expr 59  ; j -- ) { total ...              reduce Cond -> Expr RelOp Expr
+  89  ...StmtList 62 for 11 ( 20 ForInit 30 ; 41 Cond 48  ; j -- ) { total ...              shift ';', go to 50
+  90  ...ist 62 for 11 ( 20 ForInit 30 ; 41 Cond 48 ; 50  j -- ) { total = ...              shift 'j', go to 10
+  91  ... for 11 ( 20 ForInit 30 ; 41 Cond 48 ; 50 id 10  -- ) { total = total ...          shift '--', go to 19
+  92  ...1 ( 20 ForInit 30 ; 41 Cond 48 ; 50 id 10 -- 19  ) { total = total + ...           reduce Assign -> id --
+  93  ... 11 ( 20 ForInit 30 ; 41 Cond 48 ; 50 Assign 58  ) { total = total + ...           shift ')', go to 60
+  94  ... 20 ForInit 30 ; 41 Cond 48 ; 50 Assign 58 ) 60  { total = total + i ...           shift '{', go to 61
+  95  ...orInit 30 ; 41 Cond 48 ; 50 Assign 58 ) 60 { 61  total = total + i * ...           reduce StmtList -> ε
+  96  ...41 Cond 48 ; 50 Assign 58 ) 60 { 61 StmtList 62  total = total + i * ...           shift 'total', go to 10
+  97  ...d 48 ; 50 Assign 58 ) 60 { 61 StmtList 62 id 10  = total + i * j ...               shift '=', go to 17
+  98  ...; 50 Assign 58 ) 60 { 61 StmtList 62 id 10 = 17  total + i * j ; ...               shift 'total', go to 27
+  99  ...ssign 58 ) 60 { 61 StmtList 62 id 10 = 17 id 27  + i * j ; } ...                   reduce Factor -> id
+ 100  ...n 58 ) 60 { 61 StmtList 62 id 10 = 17 Factor 25  + i * j ; } ...                   reduce Term -> Factor
+ 101  ...ign 58 ) 60 { 61 StmtList 62 id 10 = 17 Term 24  + i * j ; } ...                   reduce Expr -> Term
+ 102  ...ign 58 ) 60 { 61 StmtList 62 id 10 = 17 Expr 23  + i * j ; } ...                   shift '+', go to 35
+ 103  ...8 ) 60 { 61 StmtList 62 id 10 = 17 Expr 23 + 35  i * j ; } } ...                   shift 'i', go to 27
+ 104  ... { 61 StmtList 62 id 10 = 17 Expr 23 + 35 id 27  * j ; } } $                       reduce Factor -> id
+ 105  ...1 StmtList 62 id 10 = 17 Expr 23 + 35 Factor 25  * j ; } } $                       reduce Term -> Factor
+ 106  ... 61 StmtList 62 id 10 = 17 Expr 23 + 35 Term 42  * j ; } } $                       shift '*', go to 37
+ 107  ...tmtList 62 id 10 = 17 Expr 23 + 35 Term 42 * 37  j ; } } $                         shift 'j', go to 27
+ 108  ...t 62 id 10 = 17 Expr 23 + 35 Term 42 * 37 id 27  ; } } $                           reduce Factor -> id
+ 109  ... id 10 = 17 Expr 23 + 35 Term 42 * 37 Factor 44  ; } } $                           reduce Term -> Term * Factor
+ 110  ... 61 StmtList 62 id 10 = 17 Expr 23 + 35 Term 42  ; } } $                           reduce Expr -> Expr + Term
+ 111  ...ign 58 ) 60 { 61 StmtList 62 id 10 = 17 Expr 23  ; } } $                           reduce Assign -> id = Expr
+ 112  ...8 ; 50 Assign 58 ) 60 { 61 StmtList 62 Assign 5  ; } } $                           shift ';', go to 13
+ 113  ...0 Assign 58 ) 60 { 61 StmtList 62 Assign 5 ; 13  } } $                             reduce Stmt -> Assign ;
+ 114  ... 48 ; 50 Assign 58 ) 60 { 61 StmtList 62 Stmt 3  } } $                             reduce StmtList -> StmtList Stmt
+ 115  ...41 Cond 48 ; 50 Assign 58 ) 60 { 61 StmtList 62  } } $                             shift '}', go to 63
+ 116  ...nd 48 ; 50 Assign 58 ) 60 { 61 StmtList 62 } 63  } $                               reduce ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+ 117  ... ; 50 Assign 58 ) 60 { 61 StmtList 62 ForStmt 6  } $                               reduce Stmt -> ForStmt
+ 118  ... 48 ; 50 Assign 58 ) 60 { 61 StmtList 62 Stmt 3  } $                               reduce StmtList -> StmtList Stmt
+ 119  ...41 Cond 48 ; 50 Assign 58 ) 60 { 61 StmtList 62  } $                               shift '}', go to 63
+ 120  ...nd 48 ; 50 Assign 58 ) 60 { 61 StmtList 62 } 63  $                                 reduce ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+ 121  0 StmtList 2 ForStmt 6                              $                                 reduce Stmt -> ForStmt
+ 122  0 StmtList 2 Stmt 3                                 $                                 reduce StmtList -> StmtList Stmt
+ 123  0 StmtList 2                                        $                                 reduce Program -> StmtList
+ 124  0 Program 1                                         $                                 ACCEPT
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           └── id (i)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Decl
+    │       │   ├── Type
+    │       │   │   └── 'int'
+    │       │   └── DeclList
+    │       │       └── Declarator
+    │       │           ├── id (total)
+    │       │           ├── '='
+    │       │           └── Expr
+    │       │               └── Term
+    │       │                   └── Factor
+    │       │                       └── int_const (0)
+    │       └── ';'
+    └── Stmt
+        └── ForStmt
+            ├── 'for'
+            ├── '('
+            ├── ForInit
+            │   └── Assign
+            │       ├── id (i)
+            │       ├── '='
+            │       └── Expr
+            │           └── Term
+            │               └── Factor
+            │                   └── int_const (1)
+            ├── ';'
+            ├── Cond
+            │   ├── Expr
+            │   │   └── Term
+            │   │       └── Factor
+            │   │           └── id (i)
+            │   ├── RelOp
+            │   │   └── '<='
+            │   └── Expr
+            │       └── Term
+            │           └── Factor
+            │               └── int_const (3)
+            ├── ';'
+            ├── Assign
+            │   ├── id (i)
+            │   ├── '='
+            │   └── Expr
+            │       ├── Expr
+            │       │   └── Term
+            │       │       └── Factor
+            │       │           └── id (i)
+            │       ├── '+'
+            │       └── Term
+            │           └── Factor
+            │               └── int_const (1)
+            ├── ')'
+            ├── '{'
+            ├── StmtList
+            │   ├── StmtList
+            │   │   └── ε
+            │   └── Stmt
+            │       └── ForStmt
+            │           ├── 'for'
+            │           ├── '('
+            │           ├── ForInit
+            │           │   └── Decl
+            │           │       ├── Type
+            │           │       │   └── 'int'
+            │           │       └── DeclList
+            │           │           └── Declarator
+            │           │               ├── id (j)
+            │           │               ├── '='
+            │           │               └── Expr
+            │           │                   └── Term
+            │           │                       └── Factor
+            │           │                           └── int_const (5)
+            │           ├── ';'
+            │           ├── Cond
+            │           │   ├── Expr
+            │           │   │   └── Term
+            │           │   │       └── Factor
+            │           │   │           └── id (j)
+            │           │   ├── RelOp
+            │           │   │   └── '>'
+            │           │   └── Expr
+            │           │       └── Term
+            │           │           └── Factor
+            │           │               └── id (i)
+            │           ├── ';'
+            │           ├── Assign
+            │           │   ├── id (j)
+            │           │   └── '--'
+            │           ├── ')'
+            │           ├── '{'
+            │           ├── StmtList
+            │           │   ├── StmtList
+            │           │   │   └── ε
+            │           │   └── Stmt
+            │           │       ├── Assign
+            │           │       │   ├── id (total)
+            │           │       │   ├── '='
+            │           │       │   └── Expr
+            │           │       │       ├── Expr
+            │           │       │       │   └── Term
+            │           │       │       │       └── Factor
+            │           │       │       │           └── id (total)
+            │           │       │       ├── '+'
+            │           │       │       └── Term
+            │           │       │           ├── Term
+            │           │       │           │   └── Factor
+            │           │       │           │       └── id (i)
+            │           │       │           ├── '*'
+            │           │       │           └── Factor
+            │           │       │               └── id (j)
+            │           │       └── ';'
+            │           └── '}'
+            └── '}'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - SUMMARY
+==========================================================================================
+Left-Most Derivation (LMD)       ACCEPTED
+Right-Most Derivation (RMD)      ACCEPTED
+LL(1) predictive parser          ACCEPTED
+LR parser, variant SLR(1)        ACCEPTED
+
+==========================================================================================
+  PHASE 3 - SYMBOL TABLE (after semantic analysis)
+==========================================================================================
+NAME       TYPE   SCOPE   DECLARED AT
+----------------------------------------
+i          int    global  line 2, col 5
+total      int    global  line 3, col 5
+j          int    global  line 5, col 14
+
+==========================================================================================
+  PHASE 3 - SEMANTIC ERRORS
+==========================================================================================
+No semantic errors. The program is semantically valid.
+
+==========================================================================================
+  BONUS - THREE-ADDRESS CODE
+==========================================================================================
+  1:     total = 0
+  2:     i = 1
+  3: L1:
+  4:     ifFalse i <= 3 goto L2
+  5:     j = 5
+  6: L3:
+  7:     ifFalse j > i goto L4
+  8:     t1 = i * j
+  9:     total = total + t1
+ 10:     j = j - 1
+ 11:     goto L3
+ 12: L4:
+ 13:     i = i + 1
+ 14:     goto L1
+ 15: L2:
+
+==========================================================================================
+  BONUS - OPTIMIZED THREE-ADDRESS CODE
+==========================================================================================
+  1:     total = 0
+  2:     i = 1
+  3: L1:
+  4:     ifFalse i <= 3 goto L2
+  5:     j = 5
+  6: L3:
+  7:     ifFalse j > i goto L4
+  8:     t1 = i * j
+  9:     total = total + t1
+ 10:     j = j - 1
+ 11:     goto L3
+ 12: L4:
+ 13:     i = i + 1
+ 14:     goto L1
+ 15: L2:
+
+15 instructions -> 15
+
+==========================================================================================
+  BONUS - OPTIMIZATIONS APPLIED
+==========================================================================================
+Constant folding: 0 change(s)
+Constant propagation: 0 change(s)
+Dead-code elimination: 0 change(s)
+
+FINAL RESULT: VALID

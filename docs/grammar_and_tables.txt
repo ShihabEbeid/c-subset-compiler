@@ -1,0 +1,680 @@
+==========================================================================================
+  GRAMMAR G (used by LMD, RMD and SLR(1)) - start symbol Program
+==========================================================================================
+   (0) Program -> StmtList
+   (1) StmtList -> StmtList Stmt
+   (2) StmtList -> ε
+   (3) Stmt -> Decl ;
+   (4) Stmt -> Assign ;
+   (5) Stmt -> ForStmt
+   (6) Decl -> Type DeclList
+   (7) Type -> int
+   (8) Type -> float
+   (9) DeclList -> DeclList , Declarator
+  (10) DeclList -> Declarator
+  (11) Declarator -> id
+  (12) Declarator -> id = Expr
+  (13) Assign -> id = Expr
+  (14) Assign -> id ++
+  (15) Assign -> id --
+  (16) ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+  (17) ForInit -> Decl
+  (18) ForInit -> Assign
+  (19) Cond -> Expr RelOp Expr
+  (20) RelOp -> <
+  (21) RelOp -> >
+  (22) RelOp -> <=
+  (23) RelOp -> >=
+  (24) RelOp -> ==
+  (25) RelOp -> !=
+  (26) Expr -> Expr + Term
+  (27) Expr -> Expr - Term
+  (28) Expr -> Term
+  (29) Term -> Term * Factor
+  (30) Term -> Term / Factor
+  (31) Term -> Term % Factor
+  (32) Term -> Factor
+  (33) Factor -> ( Expr )
+  (34) Factor -> id
+  (35) Factor -> int_const
+  (36) Factor -> float_const
+
+==========================================================================================
+  GRAMMAR G_LL (used by LL(1)) - start symbol Program
+==========================================================================================
+   (0) Program -> StmtList
+   (1) StmtList -> Stmt StmtList
+   (2) StmtList -> ε
+   (3) Stmt -> Decl ;
+   (4) Stmt -> Assign ;
+   (5) Stmt -> ForStmt
+   (6) Decl -> Type DeclList
+   (7) Type -> int
+   (8) Type -> float
+   (9) DeclList -> Declarator DeclListTail
+  (10) DeclListTail -> , Declarator DeclListTail
+  (11) DeclListTail -> ε
+  (12) Declarator -> id DeclInit
+  (13) DeclInit -> = Expr
+  (14) DeclInit -> ε
+  (15) Assign -> id AssignTail
+  (16) AssignTail -> = Expr
+  (17) AssignTail -> ++
+  (18) AssignTail -> --
+  (19) ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+  (20) ForInit -> Decl
+  (21) ForInit -> Assign
+  (22) Cond -> Expr RelOp Expr
+  (23) RelOp -> <
+  (24) RelOp -> >
+  (25) RelOp -> <=
+  (26) RelOp -> >=
+  (27) RelOp -> ==
+  (28) RelOp -> !=
+  (29) Expr -> Term ExprTail
+  (30) ExprTail -> + Term ExprTail
+  (31) ExprTail -> - Term ExprTail
+  (32) ExprTail -> ε
+  (33) Term -> Factor TermTail
+  (34) TermTail -> * Factor TermTail
+  (35) TermTail -> / Factor TermTail
+  (36) TermTail -> % Factor TermTail
+  (37) TermTail -> ε
+  (38) Factor -> ( Expr )
+  (39) Factor -> id
+  (40) Factor -> int_const
+  (41) Factor -> float_const
+
+==========================================================================================
+  CHANGES FROM G TO G_LL
+==========================================================================================
+Changes made to obtain G_LL from G (needed only by the LL(1) parser):
+ 1. Left recursion removed (A -> A a | b  ==>  A -> b A',  A' -> a A' | ε):
+      StmtList, DeclList (-> DeclListTail), Expr (-> ExprTail), Term (-> TermTail)
+ 2. Left factoring (common prefixes pulled out):
+      Declarator -> id | id = Expr        ==>  Declarator -> id DeclInit,  DeclInit -> = Expr | ε
+      Assign -> id = Expr | id ++ | id --  ==>  Assign -> id AssignTail,  AssignTail -> = Expr | ++ | --
+ The resulting grammar has no LL(1) conflicts (every table cell has at most one production).
+
+
+==========================================================================================
+  FIRST / FOLLOW SETS OF G_LL
+==========================================================================================
+NON-TERMINAL  FIRST
+----------------------------------------------------------------------
+Program       { float, for, id, int, ε }
+StmtList      { float, for, id, int, ε }
+Stmt          { float, for, id, int }
+Decl          { float, int }
+Type          { float, int }
+DeclList      { id }
+DeclListTail  { ,, ε }
+Declarator    { id }
+DeclInit      { =, ε }
+Assign        { id }
+AssignTail    { ++, --, = }
+ForStmt       { for }
+ForInit       { float, id, int }
+Cond          { (, float_const, id, int_const }
+RelOp         { !=, <, <=, ==, >, >= }
+Expr          { (, float_const, id, int_const }
+ExprTail      { +, -, ε }
+Term          { (, float_const, id, int_const }
+TermTail      { %, *, /, ε }
+Factor        { (, float_const, id, int_const }
+
+NON-TERMINAL  FOLLOW
+----------------------------------------------------------------------
+Program       { $ }
+StmtList      { $, } }
+Stmt          { $, float, for, id, int, } }
+Decl          { ; }
+Type          { id }
+DeclList      { ; }
+DeclListTail  { ; }
+Declarator    { ,, ; }
+DeclInit      { ,, ; }
+Assign        { ), ; }
+AssignTail    { ), ; }
+ForStmt       { $, float, for, id, int, } }
+ForInit       { ; }
+Cond          { ; }
+RelOp         { (, float_const, id, int_const }
+Expr          { !=, ), ,, ;, <, <=, ==, >, >= }
+ExprTail      { !=, ), ,, ;, <, <=, ==, >, >= }
+Term          { !=, ), +, ,, -, ;, <, <=, ==, >, >= }
+TermTail      { !=, ), +, ,, -, ;, <, <=, ==, >, >= }
+Factor        { !=, %, ), *, +, ,, -, /, ;, <, <=, ==, >, >= }
+
+==========================================================================================
+  LL(1) PARSING TABLE
+==========================================================================================
+LL(1) PARSING TABLE  M[non-terminal, terminal] = production number of G_LL
+(no cell has two productions, so G_LL is LL(1))
+
+                 ;  int  float    ,   id    =   ++   --  for    (    )    {    }    <    >   <=   >=   ==   !=    +    -    *    /    %  int_const  float_const    $
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Program          .    0      0    .    0    .    .    .    0    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    0
+StmtList         .    1      1    .    1    .    .    .    1    .    .    .    2    .    .    .    .    .    .    .    .    .    .    .          .            .    2
+Stmt             .    3      3    .    4    .    .    .    5    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+Decl             .    6      6    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+Type             .    7      8    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+DeclList         .    .      .    .    9    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+DeclListTail    11    .      .   10    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+Declarator       .    .      .    .   12    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+DeclInit        14    .      .   14    .   13    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+Assign           .    .      .    .   15    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+AssignTail       .    .      .    .    .   16   17   18    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+ForStmt          .    .      .    .    .    .    .    .   19    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+ForInit          .   20     20    .   21    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .    .          .            .    .
+Cond             .    .      .    .   22    .    .    .    .   22    .    .    .    .    .    .    .    .    .    .    .    .    .    .         22           22    .
+RelOp            .    .      .    .    .    .    .    .    .    .    .    .    .   23   24   25   26   27   28    .    .    .    .    .          .            .    .
+Expr             .    .      .    .   29    .    .    .    .   29    .    .    .    .    .    .    .    .    .    .    .    .    .    .         29           29    .
+ExprTail        32    .      .   32    .    .    .    .    .    .   32    .    .   32   32   32   32   32   32   30   31    .    .    .          .            .    .
+Term             .    .      .    .   33    .    .    .    .   33    .    .    .    .    .    .    .    .    .    .    .    .    .    .         33           33    .
+TermTail        37    .      .   37    .    .    .    .    .    .   37    .    .   37   37   37   37   37   37   37   37   34   35   36          .            .    .
+Factor           .    .      .    .   39    .    .    .    .   38    .    .    .    .    .    .    .    .    .    .    .    .    .    .         40           41    .
+
+==========================================================================================
+  FOLLOW SETS OF G (used by SLR(1) reduces)
+==========================================================================================
+NON-TERMINAL  FIRST
+----------------------------------------------------------------------
+Program     { float, for, id, int, ε }
+StmtList    { float, for, id, int, ε }
+Stmt        { float, for, id, int }
+Decl        { float, int }
+Type        { float, int }
+DeclList    { id }
+Declarator  { id }
+Assign      { id }
+ForStmt     { for }
+ForInit     { float, id, int }
+Cond        { (, float_const, id, int_const }
+RelOp       { !=, <, <=, ==, >, >= }
+Expr        { (, float_const, id, int_const }
+Term        { (, float_const, id, int_const }
+Factor      { (, float_const, id, int_const }
+
+NON-TERMINAL  FOLLOW
+----------------------------------------------------------------------
+Program     { $ }
+StmtList    { $, float, for, id, int, } }
+Stmt        { $, float, for, id, int, } }
+Decl        { ; }
+Type        { id }
+DeclList    { ,, ; }
+Declarator  { ,, ; }
+Assign      { ), ; }
+ForStmt     { $, float, for, id, int, } }
+ForInit     { ; }
+Cond        { ; }
+RelOp       { (, float_const, id, int_const }
+Expr        { !=, ), +, ,, -, ;, <, <=, ==, >, >= }
+Term        { !=, %, ), *, +, ,, -, /, ;, <, <=, ==, >, >= }
+Factor      { !=, %, ), *, +, ,, -, /, ;, <, <=, ==, >, >= }
+
+==========================================================================================
+  SLR(1) ITEM SETS
+==========================================================================================
+SLR(1) ITEM SETS: 64 states
+Production numbers used in the items and in rK (augmented grammar):
+  (0) S' -> Program
+  (1) Program -> StmtList
+  (2) StmtList -> StmtList Stmt
+  (3) StmtList -> ε
+  (4) Stmt -> Decl ;
+  (5) Stmt -> Assign ;
+  (6) Stmt -> ForStmt
+  (7) Decl -> Type DeclList
+  (8) Type -> int
+  (9) Type -> float
+  (10) DeclList -> DeclList , Declarator
+  (11) DeclList -> Declarator
+  (12) Declarator -> id
+  (13) Declarator -> id = Expr
+  (14) Assign -> id = Expr
+  (15) Assign -> id ++
+  (16) Assign -> id --
+  (17) ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList }
+  (18) ForInit -> Decl
+  (19) ForInit -> Assign
+  (20) Cond -> Expr RelOp Expr
+  (21) RelOp -> <
+  (22) RelOp -> >
+  (23) RelOp -> <=
+  (24) RelOp -> >=
+  (25) RelOp -> ==
+  (26) RelOp -> !=
+  (27) Expr -> Expr + Term
+  (28) Expr -> Expr - Term
+  (29) Expr -> Term
+  (30) Term -> Term * Factor
+  (31) Term -> Term / Factor
+  (32) Term -> Term % Factor
+  (33) Term -> Factor
+  (34) Factor -> ( Expr )
+  (35) Factor -> id
+  (36) Factor -> int_const
+  (37) Factor -> float_const
+
+I0:
+    S' -> • Program
+    Program -> • StmtList
+    StmtList -> • StmtList Stmt
+    StmtList -> •
+
+I1:
+    S' -> Program •
+
+I2:
+    Program -> StmtList •
+    StmtList -> StmtList • Stmt
+    Stmt -> • Decl ;
+    Stmt -> • Assign ;
+    Stmt -> • ForStmt
+    Decl -> • Type DeclList
+    Type -> • int
+    Type -> • float
+    Assign -> • id = Expr
+    Assign -> • id ++
+    Assign -> • id --
+    ForStmt -> • for ( ForInit ; Cond ; Assign ) { StmtList }
+
+I3:
+    StmtList -> StmtList Stmt •
+
+I4:
+    Stmt -> Decl • ;
+
+I5:
+    Stmt -> Assign • ;
+
+I6:
+    Stmt -> ForStmt •
+
+I7:
+    Decl -> Type • DeclList
+    DeclList -> • DeclList , Declarator
+    DeclList -> • Declarator
+    Declarator -> • id
+    Declarator -> • id = Expr
+
+I8:
+    Type -> int •
+
+I9:
+    Type -> float •
+
+I10:
+    Assign -> id • = Expr
+    Assign -> id • ++
+    Assign -> id • --
+
+I11:
+    ForStmt -> for • ( ForInit ; Cond ; Assign ) { StmtList }
+
+I12:
+    Stmt -> Decl ; •
+
+I13:
+    Stmt -> Assign ; •
+
+I14:
+    Decl -> Type DeclList •
+    DeclList -> DeclList • , Declarator
+
+I15:
+    DeclList -> Declarator •
+
+I16:
+    Declarator -> id •
+    Declarator -> id • = Expr
+
+I17:
+    Assign -> id = • Expr
+    Expr -> • Expr + Term
+    Expr -> • Expr - Term
+    Expr -> • Term
+    Term -> • Term * Factor
+    Term -> • Term / Factor
+    Term -> • Term % Factor
+    Term -> • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I18:
+    Assign -> id ++ •
+
+I19:
+    Assign -> id -- •
+
+I20:
+    Decl -> • Type DeclList
+    Type -> • int
+    Type -> • float
+    Assign -> • id = Expr
+    Assign -> • id ++
+    Assign -> • id --
+    ForStmt -> for ( • ForInit ; Cond ; Assign ) { StmtList }
+    ForInit -> • Decl
+    ForInit -> • Assign
+
+I21:
+    DeclList -> DeclList , • Declarator
+    Declarator -> • id
+    Declarator -> • id = Expr
+
+I22:
+    Declarator -> id = • Expr
+    Expr -> • Expr + Term
+    Expr -> • Expr - Term
+    Expr -> • Term
+    Term -> • Term * Factor
+    Term -> • Term / Factor
+    Term -> • Term % Factor
+    Term -> • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I23:
+    Assign -> id = Expr •
+    Expr -> Expr • + Term
+    Expr -> Expr • - Term
+
+I24:
+    Expr -> Term •
+    Term -> Term • * Factor
+    Term -> Term • / Factor
+    Term -> Term • % Factor
+
+I25:
+    Term -> Factor •
+
+I26:
+    Expr -> • Expr + Term
+    Expr -> • Expr - Term
+    Expr -> • Term
+    Term -> • Term * Factor
+    Term -> • Term / Factor
+    Term -> • Term % Factor
+    Term -> • Factor
+    Factor -> • ( Expr )
+    Factor -> ( • Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I27:
+    Factor -> id •
+
+I28:
+    Factor -> int_const •
+
+I29:
+    Factor -> float_const •
+
+I30:
+    ForStmt -> for ( ForInit • ; Cond ; Assign ) { StmtList }
+
+I31:
+    ForInit -> Decl •
+
+I32:
+    ForInit -> Assign •
+
+I33:
+    DeclList -> DeclList , Declarator •
+
+I34:
+    Declarator -> id = Expr •
+    Expr -> Expr • + Term
+    Expr -> Expr • - Term
+
+I35:
+    Expr -> Expr + • Term
+    Term -> • Term * Factor
+    Term -> • Term / Factor
+    Term -> • Term % Factor
+    Term -> • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I36:
+    Expr -> Expr - • Term
+    Term -> • Term * Factor
+    Term -> • Term / Factor
+    Term -> • Term % Factor
+    Term -> • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I37:
+    Term -> Term * • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I38:
+    Term -> Term / • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I39:
+    Term -> Term % • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I40:
+    Expr -> Expr • + Term
+    Expr -> Expr • - Term
+    Factor -> ( Expr • )
+
+I41:
+    ForStmt -> for ( ForInit ; • Cond ; Assign ) { StmtList }
+    Cond -> • Expr RelOp Expr
+    Expr -> • Expr + Term
+    Expr -> • Expr - Term
+    Expr -> • Term
+    Term -> • Term * Factor
+    Term -> • Term / Factor
+    Term -> • Term % Factor
+    Term -> • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I42:
+    Expr -> Expr + Term •
+    Term -> Term • * Factor
+    Term -> Term • / Factor
+    Term -> Term • % Factor
+
+I43:
+    Expr -> Expr - Term •
+    Term -> Term • * Factor
+    Term -> Term • / Factor
+    Term -> Term • % Factor
+
+I44:
+    Term -> Term * Factor •
+
+I45:
+    Term -> Term / Factor •
+
+I46:
+    Term -> Term % Factor •
+
+I47:
+    Factor -> ( Expr ) •
+
+I48:
+    ForStmt -> for ( ForInit ; Cond • ; Assign ) { StmtList }
+
+I49:
+    Cond -> Expr • RelOp Expr
+    RelOp -> • <
+    RelOp -> • >
+    RelOp -> • <=
+    RelOp -> • >=
+    RelOp -> • ==
+    RelOp -> • !=
+    Expr -> Expr • + Term
+    Expr -> Expr • - Term
+
+I50:
+    Assign -> • id = Expr
+    Assign -> • id ++
+    Assign -> • id --
+    ForStmt -> for ( ForInit ; Cond ; • Assign ) { StmtList }
+
+I51:
+    Cond -> Expr RelOp • Expr
+    Expr -> • Expr + Term
+    Expr -> • Expr - Term
+    Expr -> • Term
+    Term -> • Term * Factor
+    Term -> • Term / Factor
+    Term -> • Term % Factor
+    Term -> • Factor
+    Factor -> • ( Expr )
+    Factor -> • id
+    Factor -> • int_const
+    Factor -> • float_const
+
+I52:
+    RelOp -> < •
+
+I53:
+    RelOp -> > •
+
+I54:
+    RelOp -> <= •
+
+I55:
+    RelOp -> >= •
+
+I56:
+    RelOp -> == •
+
+I57:
+    RelOp -> != •
+
+I58:
+    ForStmt -> for ( ForInit ; Cond ; Assign • ) { StmtList }
+
+I59:
+    Cond -> Expr RelOp Expr •
+    Expr -> Expr • + Term
+    Expr -> Expr • - Term
+
+I60:
+    ForStmt -> for ( ForInit ; Cond ; Assign ) • { StmtList }
+
+I61:
+    StmtList -> • StmtList Stmt
+    StmtList -> •
+    ForStmt -> for ( ForInit ; Cond ; Assign ) { • StmtList }
+
+I62:
+    StmtList -> StmtList • Stmt
+    Stmt -> • Decl ;
+    Stmt -> • Assign ;
+    Stmt -> • ForStmt
+    Decl -> • Type DeclList
+    Type -> • int
+    Type -> • float
+    Assign -> • id = Expr
+    Assign -> • id ++
+    Assign -> • id --
+    ForStmt -> • for ( ForInit ; Cond ; Assign ) { StmtList }
+    ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList • }
+
+I63:
+    ForStmt -> for ( ForInit ; Cond ; Assign ) { StmtList } •
+
+==========================================================================================
+  SLR(1) ACTION / GOTO TABLE
+==========================================================================================
+SLR(1) PARSING TABLE  (sN = shift, go to state N;  rK = reduce by production K;  acc = accept)
+
+STATE |    ;  int  float    ,   id    =   ++   --  for    (    )    {    }    <    >   <=   >=   ==   !=    +    -    *    /    %  int_const  float_const    $ |  Program  StmtList  Stmt  Decl  Type  DeclList  Declarator  Assign  ForStmt  ForInit  Cond  RelOp  Expr  Term  Factor
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    0 |        r3     r3        r3                  r3                  r3                                                                                  r3 |        1         2                                                                                                   
+    1 |                                                                                                                                                    acc |                                                                                                                      
+    2 |        s8     s9       s10                 s11                                                                                                      r1 |                        3     4     7                             5        6                                          
+    3 |        r2     r2        r2                  r2                  r2                                                                                  r2 |                                                                                                                      
+    4 |  s12                                                                                                                                                   |                                                                                                                      
+    5 |  s13                                                                                                                                                   |                                                                                                                      
+    6 |        r6     r6        r6                  r6                  r6                                                                                  r6 |                                                                                                                      
+    7 |                        s16                                                                                                                             |                                             14          15                                                           
+    8 |                         r8                                                                                                                             |                                                                                                                      
+    9 |                         r9                                                                                                                             |                                                                                                                      
+   10 |                             s17  s18  s19                                                                                                              |                                                                                                                      
+   11 |                                                 s20                                                                                                    |                                                                                                                      
+   12 |        r4     r4        r4                  r4                  r4                                                                                  r4 |                                                                                                                      
+   13 |        r5     r5        r5                  r5                  r5                                                                                  r5 |                                                                                                                      
+   14 |   r7              s21                                                                                                                                  |                                                                                                                      
+   15 |  r11              r11                                                                                                                                  |                                                                                                                      
+   16 |  r12              r12       s22                                                                                                                        |                                                                                                                      
+   17 |                        s27                      s26                                                                              s28          s29      |                                                                                                      23    24      25
+   18 |  r15                                                 r15                                                                                               |                                                                                                                      
+   19 |  r16                                                 r16                                                                                               |                                                                                                                      
+   20 |        s8     s9       s10                                                                                                                             |                             31     7                            32                30                                 
+   21 |                        s16                                                                                                                             |                                                         33                                                           
+   22 |                        s27                      s26                                                                              s28          s29      |                                                                                                      34    24      25
+   23 |  r14                                                 r14                                          s35  s36                                             |                                                                                                                      
+   24 |  r29              r29                                r29            r29  r29  r29  r29  r29  r29  r29  r29  s37  s38  s39                              |                                                                                                                      
+   25 |  r33              r33                                r33            r33  r33  r33  r33  r33  r33  r33  r33  r33  r33  r33                              |                                                                                                                      
+   26 |                        s27                      s26                                                                              s28          s29      |                                                                                                      40    24      25
+   27 |  r35              r35                                r35            r35  r35  r35  r35  r35  r35  r35  r35  r35  r35  r35                              |                                                                                                                      
+   28 |  r36              r36                                r36            r36  r36  r36  r36  r36  r36  r36  r36  r36  r36  r36                              |                                                                                                                      
+   29 |  r37              r37                                r37            r37  r37  r37  r37  r37  r37  r37  r37  r37  r37  r37                              |                                                                                                                      
+   30 |  s41                                                                                                                                                   |                                                                                                                      
+   31 |  r18                                                                                                                                                   |                                                                                                                      
+   32 |  r19                                                                                                                                                   |                                                                                                                      
+   33 |  r10              r10                                                                                                                                  |                                                                                                                      
+   34 |  r13              r13                                                                             s35  s36                                             |                                                                                                                      
+   35 |                        s27                      s26                                                                              s28          s29      |                                                                                                            42      25
+   36 |                        s27                      s26                                                                              s28          s29      |                                                                                                            43      25
+   37 |                        s27                      s26                                                                              s28          s29      |                                                                                                                    44
+   38 |                        s27                      s26                                                                              s28          s29      |                                                                                                                    45
+   39 |                        s27                      s26                                                                              s28          s29      |                                                                                                                    46
+   40 |                                                      s47                                          s35  s36                                             |                                                                                                                      
+   41 |                        s27                      s26                                                                              s28          s29      |                                                                                         48           49    24      25
+   42 |  r27              r27                                r27            r27  r27  r27  r27  r27  r27  r27  r27  s37  s38  s39                              |                                                                                                                      
+   43 |  r28              r28                                r28            r28  r28  r28  r28  r28  r28  r28  r28  s37  s38  s39                              |                                                                                                                      
+   44 |  r30              r30                                r30            r30  r30  r30  r30  r30  r30  r30  r30  r30  r30  r30                              |                                                                                                                      
+   45 |  r31              r31                                r31            r31  r31  r31  r31  r31  r31  r31  r31  r31  r31  r31                              |                                                                                                                      
+   46 |  r32              r32                                r32            r32  r32  r32  r32  r32  r32  r32  r32  r32  r32  r32                              |                                                                                                                      
+   47 |  r34              r34                                r34            r34  r34  r34  r34  r34  r34  r34  r34  r34  r34  r34                              |                                                                                                                      
+   48 |  s50                                                                                                                                                   |                                                                                                                      
+   49 |                                                                     s52  s53  s54  s55  s56  s57  s35  s36                                             |                                                                                                51                    
+   50 |                        s10                                                                                                                             |                                                                 58                                                   
+   51 |                        s27                      s26                                                                              s28          s29      |                                                                                                      59    24      25
+   52 |                        r21                      r21                                                                              r21          r21      |                                                                                                                      
+   53 |                        r22                      r22                                                                              r22          r22      |                                                                                                                      
+   54 |                        r23                      r23                                                                              r23          r23      |                                                                                                                      
+   55 |                        r24                      r24                                                                              r24          r24      |                                                                                                                      
+   56 |                        r25                      r25                                                                              r25          r25      |                                                                                                                      
+   57 |                        r26                      r26                                                                              r26          r26      |                                                                                                                      
+   58 |                                                      s60                                                                                               |                                                                                                                      
+   59 |  r20                                                                                              s35  s36                                             |                                                                                                                      
+   60 |                                                           s61                                                                                          |                                                                                                                      
+   61 |        r3     r3        r3                  r3                  r3                                                                                  r3 |                 62                                                                                                   
+   62 |        s8     s9       s10                 s11                 s63                                                                                     |                        3     4     7                             5        6                                          
+   63 |       r17    r17       r17                 r17                 r17                                                                                 r17 |                                                                                                                      

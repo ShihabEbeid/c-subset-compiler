@@ -1,0 +1,24 @@
+C-Subset Compiler Simulator - how to run it
+
+You need uv (https://docs.astral.sh/uv/). Open a terminal in the project folder.
+
+First time only, set up the environment:
+    uv sync
+
+Open the desktop window:
+    uv run gui.py
+
+Compile a file with all four parsers:
+    uv run main.py tests/valid1_for_loop.c
+
+Compile with only one parser (lmd, rmd, ll or lr):
+    uv run main.py tests/valid1_for_loop.c -m ll
+
+Print the grammars and parsing tables:
+    uv run main.py --grammar
+
+Run all 12 tests and save their output to tests/outputs:
+    uv run run_tests.py
+
+See every option:
+    uv run main.py --help

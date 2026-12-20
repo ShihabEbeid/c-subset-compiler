@@ -1,0 +1,526 @@
+==========================================================================================
+  SOURCE PROGRAM
+==========================================================================================
+  1 | // SEMANTIC ERROR 1: use of undeclared variables
+  2 | int a = 1;
+  3 | b = a + 2;
+  4 | a = a + c;
+
+==========================================================================================
+  PHASE 1 - TOKENS
+==========================================================================================
+   #  TOKEN TYPE   LEXEME       LINE  COL
+------------------------------------------
+   1  int          int             2    1
+   2  id           a               2    5
+   3  =            =               2    7
+   4  int_const    1               2    9
+   5  ;            ;               2   10
+   6  id           b               3    1
+   7  =            =               3    3
+   8  id           a               3    5
+   9  +            +               3    7
+  10  int_const    2               3    9
+  11  ;            ;               3   10
+  12  id           a               4    1
+  13  =            =               4    3
+  14  id           a               4    5
+  15  +            +               4    7
+  16  id           c               4    9
+  17  ;            ;               4   10
+  18  $            $               5    1
+
+==========================================================================================
+  PHASE 1 - SYMBOL TABLE
+==========================================================================================
+NAME       TYPE   FIRST SEEN  OCCURRENCES (line:col)
+------------------------------------------------------------
+a          int    2:5         2:5, 3:5, 4:1, 4:5
+b          ?      3:1         3:1
+c          ?      4:9         4:9
+
+==========================================================================================
+  PHASE 1 - LEXICAL ERRORS
+==========================================================================================
+No lexical errors.
+
+==========================================================================================
+  PHASE 2 - Left-Most Derivation (LMD) (grammar G)
+==========================================================================================
+LEFT-MOST DERIVATION (LMD)
+==========================
+Grammar: G (original).  Start symbol: Program.  Total steps: 29
+
+ STEP  PRODUCTION APPLIED                                    SENTENTIAL FORM
+----------------------------------------------------------------------------------------------------
+    0  (start)                                               Program
+    1  Program -> StmtList                                   =>lm StmtList
+    2  StmtList -> StmtList Stmt                             =>lm StmtList Stmt
+    3  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt
+    4  StmtList -> StmtList Stmt                             =>lm StmtList Stmt Stmt Stmt
+    5  StmtList -> ε                                         =>lm Stmt Stmt Stmt
+    6  Stmt -> Decl ;                                        =>lm Decl ; Stmt Stmt
+    7  Decl -> Type DeclList                                 =>lm Type DeclList ; Stmt Stmt
+    8  Type -> int                                           =>lm int DeclList ; Stmt Stmt
+    9  DeclList -> Declarator                                =>lm int Declarator ; Stmt Stmt
+   10  Declarator -> id = Expr                               =>lm int a = Expr ; Stmt Stmt
+   11  Expr -> Term                                          =>lm int a = Term ; Stmt Stmt
+   12  Term -> Factor                                        =>lm int a = Factor ; Stmt Stmt
+   13  Factor -> int_const                                   =>lm int a = 1 ; Stmt Stmt
+   14  Stmt -> Assign ;                                      =>lm int a = 1 ; Assign ; Stmt
+   15  Assign -> id = Expr                                   =>lm int a = 1 ; b = Expr ; Stmt
+   16  Expr -> Expr + Term                                   =>lm int a = 1 ; b = Expr + Term ; Stmt
+   17  Expr -> Term                                          =>lm int a = 1 ; b = Term + Term ; Stmt
+   18  Term -> Factor                                        =>lm int a = 1 ; b = Factor + Term ; Stmt
+   19  Factor -> id                                          =>lm int a = 1 ; b = a + Term ; Stmt
+   20  Term -> Factor                                        =>lm int a = 1 ; b = a + Factor ; Stmt
+   21  Factor -> int_const                                   =>lm int a = 1 ; b = a + 2 ; Stmt
+   22  Stmt -> Assign ;                                      =>lm int a = 1 ; b = a + 2 ; Assign ;
+   23  Assign -> id = Expr                                   =>lm int a = 1 ; b = a + 2 ; a = Expr ;
+   24  Expr -> Expr + Term                                   =>lm int a = 1 ; b = a + 2 ; a = Expr + Term ;
+   25  Expr -> Term                                          =>lm int a = 1 ; b = a + 2 ; a = Term + Term ;
+   26  Term -> Factor                                        =>lm int a = 1 ; b = a + 2 ; a = Factor + Term ;
+   27  Factor -> id                                          =>lm int a = 1 ; b = a + 2 ; a = a + Term ;
+   28  Term -> Factor                                        =>lm int a = 1 ; b = a + 2 ; a = a + Factor ;
+   29  Factor -> id                                          =>lm int a = 1 ; b = a + 2 ; a = a + c ;
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           ├── id (a)
+    │   │       │           ├── '='
+    │   │       │           └── Expr
+    │   │       │               └── Term
+    │   │       │                   └── Factor
+    │   │       │                       └── int_const (1)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Assign
+    │       │   ├── id (b)
+    │       │   ├── '='
+    │       │   └── Expr
+    │       │       ├── Expr
+    │       │       │   └── Term
+    │       │       │       └── Factor
+    │       │       │           └── id (a)
+    │       │       ├── '+'
+    │       │       └── Term
+    │       │           └── Factor
+    │       │               └── int_const (2)
+    │       └── ';'
+    └── Stmt
+        ├── Assign
+        │   ├── id (a)
+        │   ├── '='
+        │   └── Expr
+        │       ├── Expr
+        │       │   └── Term
+        │       │       └── Factor
+        │       │           └── id (a)
+        │       ├── '+'
+        │       └── Term
+        │           └── Factor
+        │               └── id (c)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - Right-Most Derivation (RMD) (grammar G)
+==========================================================================================
+RIGHT-MOST DERIVATION (RMD)
+===========================
+Grammar: G (original).  Start symbol: Program.  Total steps: 29
+
+ STEP  PRODUCTION APPLIED                                    SENTENTIAL FORM
+----------------------------------------------------------------------------------------------------
+    0  (start)                                               Program
+    1  Program -> StmtList                                   =>rm StmtList
+    2  StmtList -> StmtList Stmt                             =>rm StmtList Stmt
+    3  Stmt -> Assign ;                                      =>rm StmtList Assign ;
+    4  Assign -> id = Expr                                   =>rm StmtList a = Expr ;
+    5  Expr -> Expr + Term                                   =>rm StmtList a = Expr + Term ;
+    6  Term -> Factor                                        =>rm StmtList a = Expr + Factor ;
+    7  Factor -> id                                          =>rm StmtList a = Expr + c ;
+    8  Expr -> Term                                          =>rm StmtList a = Term + c ;
+    9  Term -> Factor                                        =>rm StmtList a = Factor + c ;
+   10  Factor -> id                                          =>rm StmtList a = a + c ;
+   11  StmtList -> StmtList Stmt                             =>rm StmtList Stmt a = a + c ;
+   12  Stmt -> Assign ;                                      =>rm StmtList Assign ; a = a + c ;
+   13  Assign -> id = Expr                                   =>rm StmtList b = Expr ; a = a + c ;
+   14  Expr -> Expr + Term                                   =>rm StmtList b = Expr + Term ; a = a + c ;
+   15  Term -> Factor                                        =>rm StmtList b = Expr + Factor ; a = a + c ;
+   16  Factor -> int_const                                   =>rm StmtList b = Expr + 2 ; a = a + c ;
+   17  Expr -> Term                                          =>rm StmtList b = Term + 2 ; a = a + c ;
+   18  Term -> Factor                                        =>rm StmtList b = Factor + 2 ; a = a + c ;
+   19  Factor -> id                                          =>rm StmtList b = a + 2 ; a = a + c ;
+   20  StmtList -> StmtList Stmt                             =>rm StmtList Stmt b = a + 2 ; a = a + c ;
+   21  Stmt -> Decl ;                                        =>rm StmtList Decl ; b = a + 2 ; a = a + c ;
+   22  Decl -> Type DeclList                                 =>rm StmtList Type DeclList ; b = a + 2 ; a = a + c ;
+   23  DeclList -> Declarator                                =>rm StmtList Type Declarator ; b = a + 2 ; a = a + c ;
+   24  Declarator -> id = Expr                               =>rm StmtList Type a = Expr ; b = a + 2 ; a = a + c ;
+   25  Expr -> Term                                          =>rm StmtList Type a = Term ; b = a + 2 ; a = a + c ;
+   26  Term -> Factor                                        =>rm StmtList Type a = Factor ; b = a + 2 ; a = a + c ;
+   27  Factor -> int_const                                   =>rm StmtList Type a = 1 ; b = a + 2 ; a = a + c ;
+   28  Type -> int                                           =>rm StmtList int a = 1 ; b = a + 2 ; a = a + c ;
+   29  StmtList -> ε                                         =>rm int a = 1 ; b = a + 2 ; a = a + c ;
+
+Reverse of the RMD = reductions a bottom-up parser performs (handle pruning):
+    1. reduce by  StmtList -> ε
+    2. reduce by  Type -> int
+    3. reduce by  Factor -> int_const
+    4. reduce by  Term -> Factor
+    5. reduce by  Expr -> Term
+    6. reduce by  Declarator -> id = Expr
+    7. reduce by  DeclList -> Declarator
+    8. reduce by  Decl -> Type DeclList
+    9. reduce by  Stmt -> Decl ;
+   10. reduce by  StmtList -> StmtList Stmt
+   11. reduce by  Factor -> id
+   12. reduce by  Term -> Factor
+   13. reduce by  Expr -> Term
+   14. reduce by  Factor -> int_const
+   15. reduce by  Term -> Factor
+   16. reduce by  Expr -> Expr + Term
+   17. reduce by  Assign -> id = Expr
+   18. reduce by  Stmt -> Assign ;
+   19. reduce by  StmtList -> StmtList Stmt
+   20. reduce by  Factor -> id
+   21. reduce by  Term -> Factor
+   22. reduce by  Expr -> Term
+   23. reduce by  Factor -> id
+   24. reduce by  Term -> Factor
+   25. reduce by  Expr -> Expr + Term
+   26. reduce by  Assign -> id = Expr
+   27. reduce by  Stmt -> Assign ;
+   28. reduce by  StmtList -> StmtList Stmt
+   29. reduce by  Program -> StmtList
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           ├── id (a)
+    │   │       │           ├── '='
+    │   │       │           └── Expr
+    │   │       │               └── Term
+    │   │       │                   └── Factor
+    │   │       │                       └── int_const (1)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Assign
+    │       │   ├── id (b)
+    │       │   ├── '='
+    │       │   └── Expr
+    │       │       ├── Expr
+    │       │       │   └── Term
+    │       │       │       └── Factor
+    │       │       │           └── id (a)
+    │       │       ├── '+'
+    │       │       └── Term
+    │       │           └── Factor
+    │       │               └── int_const (2)
+    │       └── ';'
+    └── Stmt
+        ├── Assign
+        │   ├── id (a)
+        │   ├── '='
+        │   └── Expr
+        │       ├── Expr
+        │       │   └── Term
+        │       │       └── Factor
+        │       │           └── id (a)
+        │       ├── '+'
+        │       └── Term
+        │           └── Factor
+        │               └── id (c)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - LL(1) predictive parser (grammar G_LL)
+==========================================================================================
+LL(1) PREDICTIVE PARSE TRACE (grammar G_LL)
+
+STEP  STACK (top at right)                              INPUT                             ACTION
+------------------------------------------------------------------------------------------------------------------------
+   1  $ Program                                         int a = 1 ; b ...                 output Program -> StmtList
+   2  $ StmtList                                        int a = 1 ; b ...                 output StmtList -> Stmt StmtList
+   3  $ StmtList Stmt                                   int a = 1 ; b ...                 output Stmt -> Decl ;
+   4  $ StmtList ; Decl                                 int a = 1 ; b ...                 output Decl -> Type DeclList
+   5  $ StmtList ; DeclList Type                        int a = 1 ; b ...                 output Type -> int
+   6  $ StmtList ; DeclList int                         int a = 1 ; b ...                 match 'int'
+   7  $ StmtList ; DeclList                             a = 1 ; b = ...                   output DeclList -> Declarator DeclListTail
+   8  $ StmtList ; DeclListTail Declarator              a = 1 ; b = ...                   output Declarator -> id DeclInit
+   9  $ StmtList ; DeclListTail DeclInit id             a = 1 ; b = ...                   match 'a'
+  10  $ StmtList ; DeclListTail DeclInit                = 1 ; b = a ...                   output DeclInit -> = Expr
+  11  $ StmtList ; DeclListTail Expr =                  = 1 ; b = a ...                   match '='
+  12  $ StmtList ; DeclListTail Expr                    1 ; b = a + ...                   output Expr -> Term ExprTail
+  13  $ StmtList ; DeclListTail ExprTail Term           1 ; b = a + ...                   output Term -> Factor TermTail
+  14  ...tList ; DeclListTail ExprTail TermTail Factor  1 ; b = a + ...                   output Factor -> int_const
+  15  ...st ; DeclListTail ExprTail TermTail int_const  1 ; b = a + ...                   match '1'
+  16  $ StmtList ; DeclListTail ExprTail TermTail       ; b = a + 2 ...                   output TermTail -> ε
+  17  $ StmtList ; DeclListTail ExprTail                ; b = a + 2 ...                   output ExprTail -> ε
+  18  $ StmtList ; DeclListTail                         ; b = a + 2 ...                   output DeclListTail -> ε
+  19  $ StmtList ;                                      ; b = a + 2 ...                   match ';'
+  20  $ StmtList                                        b = a + 2 ; ...                   output StmtList -> Stmt StmtList
+  21  $ StmtList Stmt                                   b = a + 2 ; ...                   output Stmt -> Assign ;
+  22  $ StmtList ; Assign                               b = a + 2 ; ...                   output Assign -> id AssignTail
+  23  $ StmtList ; AssignTail id                        b = a + 2 ; ...                   match 'b'
+  24  $ StmtList ; AssignTail                           = a + 2 ; a ...                   output AssignTail -> = Expr
+  25  $ StmtList ; Expr =                               = a + 2 ; a ...                   match '='
+  26  $ StmtList ; Expr                                 a + 2 ; a = ...                   output Expr -> Term ExprTail
+  27  $ StmtList ; ExprTail Term                        a + 2 ; a = ...                   output Term -> Factor TermTail
+  28  $ StmtList ; ExprTail TermTail Factor             a + 2 ; a = ...                   output Factor -> id
+  29  $ StmtList ; ExprTail TermTail id                 a + 2 ; a = ...                   match 'a'
+  30  $ StmtList ; ExprTail TermTail                    + 2 ; a = a ...                   output TermTail -> ε
+  31  $ StmtList ; ExprTail                             + 2 ; a = a ...                   output ExprTail -> + Term ExprTail
+  32  $ StmtList ; ExprTail Term +                      + 2 ; a = a ...                   match '+'
+  33  $ StmtList ; ExprTail Term                        2 ; a = a + ...                   output Term -> Factor TermTail
+  34  $ StmtList ; ExprTail TermTail Factor             2 ; a = a + ...                   output Factor -> int_const
+  35  $ StmtList ; ExprTail TermTail int_const          2 ; a = a + ...                   match '2'
+  36  $ StmtList ; ExprTail TermTail                    ; a = a + c ...                   output TermTail -> ε
+  37  $ StmtList ; ExprTail                             ; a = a + c ...                   output ExprTail -> ε
+  38  $ StmtList ;                                      ; a = a + c ...                   match ';'
+  39  $ StmtList                                        a = a + c ; ...                   output StmtList -> Stmt StmtList
+  40  $ StmtList Stmt                                   a = a + c ; ...                   output Stmt -> Assign ;
+  41  $ StmtList ; Assign                               a = a + c ; ...                   output Assign -> id AssignTail
+  42  $ StmtList ; AssignTail id                        a = a + c ; ...                   match 'a'
+  43  $ StmtList ; AssignTail                           = a + c ; $                       output AssignTail -> = Expr
+  44  $ StmtList ; Expr =                               = a + c ; $                       match '='
+  45  $ StmtList ; Expr                                 a + c ; $                         output Expr -> Term ExprTail
+  46  $ StmtList ; ExprTail Term                        a + c ; $                         output Term -> Factor TermTail
+  47  $ StmtList ; ExprTail TermTail Factor             a + c ; $                         output Factor -> id
+  48  $ StmtList ; ExprTail TermTail id                 a + c ; $                         match 'a'
+  49  $ StmtList ; ExprTail TermTail                    + c ; $                           output TermTail -> ε
+  50  $ StmtList ; ExprTail                             + c ; $                           output ExprTail -> + Term ExprTail
+  51  $ StmtList ; ExprTail Term +                      + c ; $                           match '+'
+  52  $ StmtList ; ExprTail Term                        c ; $                             output Term -> Factor TermTail
+  53  $ StmtList ; ExprTail TermTail Factor             c ; $                             output Factor -> id
+  54  $ StmtList ; ExprTail TermTail id                 c ; $                             match 'c'
+  55  $ StmtList ; ExprTail TermTail                    ; $                               output TermTail -> ε
+  56  $ StmtList ; ExprTail                             ; $                               output ExprTail -> ε
+  57  $ StmtList ;                                      ; $                               match ';'
+  58  $ StmtList                                        $                                 output StmtList -> ε
+  59  $                                                 $                                 ACCEPT
+
+Parse tree:
+Program
+└── StmtList
+    ├── Stmt
+    │   ├── Decl
+    │   │   ├── Type
+    │   │   │   └── 'int'
+    │   │   └── DeclList
+    │   │       ├── Declarator
+    │   │       │   ├── id (a)
+    │   │       │   └── DeclInit
+    │   │       │       ├── '='
+    │   │       │       └── Expr
+    │   │       │           ├── Term
+    │   │       │           │   ├── Factor
+    │   │       │           │   │   └── int_const (1)
+    │   │       │           │   └── TermTail
+    │   │       │           │       └── ε
+    │   │       │           └── ExprTail
+    │   │       │               └── ε
+    │   │       └── DeclListTail
+    │   │           └── ε
+    │   └── ';'
+    └── StmtList
+        ├── Stmt
+        │   ├── Assign
+        │   │   ├── id (b)
+        │   │   └── AssignTail
+        │   │       ├── '='
+        │   │       └── Expr
+        │   │           ├── Term
+        │   │           │   ├── Factor
+        │   │           │   │   └── id (a)
+        │   │           │   └── TermTail
+        │   │           │       └── ε
+        │   │           └── ExprTail
+        │   │               ├── '+'
+        │   │               ├── Term
+        │   │               │   ├── Factor
+        │   │               │   │   └── int_const (2)
+        │   │               │   └── TermTail
+        │   │               │       └── ε
+        │   │               └── ExprTail
+        │   │                   └── ε
+        │   └── ';'
+        └── StmtList
+            ├── Stmt
+            │   ├── Assign
+            │   │   ├── id (a)
+            │   │   └── AssignTail
+            │   │       ├── '='
+            │   │       └── Expr
+            │   │           ├── Term
+            │   │           │   ├── Factor
+            │   │           │   │   └── id (a)
+            │   │           │   └── TermTail
+            │   │           │       └── ε
+            │   │           └── ExprTail
+            │   │               ├── '+'
+            │   │               ├── Term
+            │   │               │   ├── Factor
+            │   │               │   │   └── id (c)
+            │   │               │   └── TermTail
+            │   │               │       └── ε
+            │   │               └── ExprTail
+            │   │                   └── ε
+            │   └── ';'
+            └── StmtList
+                └── ε
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - LR parser, variant SLR(1) (grammar G)
+==========================================================================================
+LR PARSE TRACE (variant SLR(1), grammar G)
+
+STEP  STACK (symbol state ...)                            INPUT                             ACTION
+-----------------------------------------------------------------------------------------------------------------------------
+   1  0                                                   int a = 1 ; b ...                 reduce StmtList -> ε
+   2  0 StmtList 2                                        int a = 1 ; b ...                 shift 'int', go to 8
+   3  0 StmtList 2 int 8                                  a = 1 ; b = ...                   reduce Type -> int
+   4  0 StmtList 2 Type 7                                 a = 1 ; b = ...                   shift 'a', go to 16
+   5  0 StmtList 2 Type 7 id 16                           = 1 ; b = a ...                   shift '=', go to 22
+   6  0 StmtList 2 Type 7 id 16 = 22                      1 ; b = a + ...                   shift '1', go to 28
+   7  0 StmtList 2 Type 7 id 16 = 22 int_const 28         ; b = a + 2 ...                   reduce Factor -> int_const
+   8  0 StmtList 2 Type 7 id 16 = 22 Factor 25            ; b = a + 2 ...                   reduce Term -> Factor
+   9  0 StmtList 2 Type 7 id 16 = 22 Term 24              ; b = a + 2 ...                   reduce Expr -> Term
+  10  0 StmtList 2 Type 7 id 16 = 22 Expr 34              ; b = a + 2 ...                   reduce Declarator -> id = Expr
+  11  0 StmtList 2 Type 7 Declarator 15                   ; b = a + 2 ...                   reduce DeclList -> Declarator
+  12  0 StmtList 2 Type 7 DeclList 14                     ; b = a + 2 ...                   reduce Decl -> Type DeclList
+  13  0 StmtList 2 Decl 4                                 ; b = a + 2 ...                   shift ';', go to 12
+  14  0 StmtList 2 Decl 4 ; 12                            b = a + 2 ; ...                   reduce Stmt -> Decl ;
+  15  0 StmtList 2 Stmt 3                                 b = a + 2 ; ...                   reduce StmtList -> StmtList Stmt
+  16  0 StmtList 2                                        b = a + 2 ; ...                   shift 'b', go to 10
+  17  0 StmtList 2 id 10                                  = a + 2 ; a ...                   shift '=', go to 17
+  18  0 StmtList 2 id 10 = 17                             a + 2 ; a = ...                   shift 'a', go to 27
+  19  0 StmtList 2 id 10 = 17 id 27                       + 2 ; a = a ...                   reduce Factor -> id
+  20  0 StmtList 2 id 10 = 17 Factor 25                   + 2 ; a = a ...                   reduce Term -> Factor
+  21  0 StmtList 2 id 10 = 17 Term 24                     + 2 ; a = a ...                   reduce Expr -> Term
+  22  0 StmtList 2 id 10 = 17 Expr 23                     + 2 ; a = a ...                   shift '+', go to 35
+  23  0 StmtList 2 id 10 = 17 Expr 23 + 35                2 ; a = a + ...                   shift '2', go to 28
+  24  0 StmtList 2 id 10 = 17 Expr 23 + 35 int_const 28   ; a = a + c ...                   reduce Factor -> int_const
+  25  0 StmtList 2 id 10 = 17 Expr 23 + 35 Factor 25      ; a = a + c ...                   reduce Term -> Factor
+  26  0 StmtList 2 id 10 = 17 Expr 23 + 35 Term 42        ; a = a + c ...                   reduce Expr -> Expr + Term
+  27  0 StmtList 2 id 10 = 17 Expr 23                     ; a = a + c ...                   reduce Assign -> id = Expr
+  28  0 StmtList 2 Assign 5                               ; a = a + c ...                   shift ';', go to 13
+  29  0 StmtList 2 Assign 5 ; 13                          a = a + c ; ...                   reduce Stmt -> Assign ;
+  30  0 StmtList 2 Stmt 3                                 a = a + c ; ...                   reduce StmtList -> StmtList Stmt
+  31  0 StmtList 2                                        a = a + c ; ...                   shift 'a', go to 10
+  32  0 StmtList 2 id 10                                  = a + c ; $                       shift '=', go to 17
+  33  0 StmtList 2 id 10 = 17                             a + c ; $                         shift 'a', go to 27
+  34  0 StmtList 2 id 10 = 17 id 27                       + c ; $                           reduce Factor -> id
+  35  0 StmtList 2 id 10 = 17 Factor 25                   + c ; $                           reduce Term -> Factor
+  36  0 StmtList 2 id 10 = 17 Term 24                     + c ; $                           reduce Expr -> Term
+  37  0 StmtList 2 id 10 = 17 Expr 23                     + c ; $                           shift '+', go to 35
+  38  0 StmtList 2 id 10 = 17 Expr 23 + 35                c ; $                             shift 'c', go to 27
+  39  0 StmtList 2 id 10 = 17 Expr 23 + 35 id 27          ; $                               reduce Factor -> id
+  40  0 StmtList 2 id 10 = 17 Expr 23 + 35 Factor 25      ; $                               reduce Term -> Factor
+  41  0 StmtList 2 id 10 = 17 Expr 23 + 35 Term 42        ; $                               reduce Expr -> Expr + Term
+  42  0 StmtList 2 id 10 = 17 Expr 23                     ; $                               reduce Assign -> id = Expr
+  43  0 StmtList 2 Assign 5                               ; $                               shift ';', go to 13
+  44  0 StmtList 2 Assign 5 ; 13                          $                                 reduce Stmt -> Assign ;
+  45  0 StmtList 2 Stmt 3                                 $                                 reduce StmtList -> StmtList Stmt
+  46  0 StmtList 2                                        $                                 reduce Program -> StmtList
+  47  0 Program 1                                         $                                 ACCEPT
+
+Parse tree:
+Program
+└── StmtList
+    ├── StmtList
+    │   ├── StmtList
+    │   │   ├── StmtList
+    │   │   │   └── ε
+    │   │   └── Stmt
+    │   │       ├── Decl
+    │   │       │   ├── Type
+    │   │       │   │   └── 'int'
+    │   │       │   └── DeclList
+    │   │       │       └── Declarator
+    │   │       │           ├── id (a)
+    │   │       │           ├── '='
+    │   │       │           └── Expr
+    │   │       │               └── Term
+    │   │       │                   └── Factor
+    │   │       │                       └── int_const (1)
+    │   │       └── ';'
+    │   └── Stmt
+    │       ├── Assign
+    │       │   ├── id (b)
+    │       │   ├── '='
+    │       │   └── Expr
+    │       │       ├── Expr
+    │       │       │   └── Term
+    │       │       │       └── Factor
+    │       │       │           └── id (a)
+    │       │       ├── '+'
+    │       │       └── Term
+    │       │           └── Factor
+    │       │               └── int_const (2)
+    │       └── ';'
+    └── Stmt
+        ├── Assign
+        │   ├── id (a)
+        │   ├── '='
+        │   └── Expr
+        │       ├── Expr
+        │       │   └── Term
+        │       │       └── Factor
+        │       │           └── id (a)
+        │       ├── '+'
+        │       └── Term
+        │           └── Factor
+        │               └── id (c)
+        └── ';'
+
+RESULT: syntactically correct.
+
+==========================================================================================
+  PHASE 2 - SUMMARY
+==========================================================================================
+Left-Most Derivation (LMD)       ACCEPTED
+Right-Most Derivation (RMD)      ACCEPTED
+LL(1) predictive parser          ACCEPTED
+LR parser, variant SLR(1)        ACCEPTED
+
+==========================================================================================
+  PHASE 3 - SYMBOL TABLE (after semantic analysis)
+==========================================================================================
+NAME       TYPE   SCOPE   DECLARED AT
+----------------------------------------
+a          int    global  line 2, col 5
+
+==========================================================================================
+  PHASE 3 - SEMANTIC ERRORS
+==========================================================================================
+[SEMANTIC ERROR] UNDECLARED_VARIABLE at line 3, col 1: assignment to undeclared variable 'b'  (in: b)
+[SEMANTIC ERROR] UNDECLARED_VARIABLE at line 4, col 9: use of undeclared variable 'c'  (in: c)
+
+FINAL RESULT: SEMANTIC ERRORS
